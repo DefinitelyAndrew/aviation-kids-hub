@@ -24,14 +24,14 @@ async function fetchText(url, tries = 3) {
     try {
       const res = await fetch(url, {
         headers: { 'User-Agent': UA, 'Accept-Language': 'en-US,en;q=0.9', 'Accept': 'application/atom+xml,text/xml,text/html;q=0.9,*/*;q=0.8' },
-        signal: AbortSignal.timeout(25000)
+        signal: AbortSignal.timeout(12000)
       });
       if (res.ok) return await res.text();
       lastErr = new Error('HTTP ' + res.status);
       if (res.status === 404) break;
-      if (res.status === 429 || res.status === 503) await sleep(5000 * (i + 1));
+      if (res.status === 429 || res.status === 503) await sleep(2500 * (i + 1));
     } catch (e) { lastErr = e; }
-    if (i < tries - 1) await sleep(1500 * (i + 1));
+    if (i < tries - 1) await sleep(800 * (i + 1));
   }
   throw lastErr || new Error('fetch failed');
 }
@@ -64,27 +64,21 @@ function nameMatches(feedTitle, channelName) {
 
 async function resolveChannelId(handle) {
   if (!handle) return '';
-  const urls = [
-    'https://www.youtube.com/@' + handle,
-    'https://www.youtube.com/@' + handle + '/videos'
-  ];
-  for (const url of urls) {
-    try {
-      const html = await fetchText(url, 2);
-      const canonical = html.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/channel\/(UC[0-9A-Za-z_-]{22})"/);
-      if (canonical) return canonical[1];
-      const meta = html.match(/<meta property="og:url" content="https:\/\/www\.youtube\.com\/channel\/(UC[0-9A-Za-z_-]{22})"/);
-      if (meta) return meta[1];
-      const any = html.match(/"externalId":"(UC[0-9A-Za-z_-]{22})"/);
-      if (any) return any[1];
-    } catch (e) { /* try next */ }
-    await sleep(800);
-  }
+  const url = 'https://www.youtube.com/@' + handle;
+  try {
+    const html = await fetchText(url, 2);
+    const canonical = html.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/channel\/(UC[0-9A-Za-z_-]{22})"/);
+    if (canonical) return canonical[1];
+    const meta = html.match(/<meta property="og:url" content="https:\/\/www\.youtube\.com\/channel\/(UC[0-9A-Za-z_-]{22})"/);
+    if (meta) return meta[1];
+    const any = html.match(/"externalId":"(UC[0-9A-Za-z_-]{22})"/);
+    if (any) return any[1];
+  } catch (e) { /* ignore */ }
   return '';
 }
 
 async function fetchFeed(channelId) {
-  const xml = await fetchText('https://www.youtube.com/feeds/videos.xml?channel_id=' + encodeURIComponent(channelId), 4);
+  const xml = await fetchText('https://www.youtube.com/feeds/videos.xml?channel_id=' + encodeURIComponent(channelId), 3);
   const titleMatch = xml.match(/<feed[^>]*>[\s\S]*?<title>([\s\S]*?)<\/title>/);
   const entries = [];
   const re = /<entry>([\s\S]*?)<\/entry>/g;
@@ -179,7 +173,7 @@ async function main() {
       });
     }
     console.log(`${ch.name}: ${fresh.length} latest videos`);
-    await sleep(1800);
+    await sleep(1000);
   }
 
   /* Merge: new feed items first, then older stored feed items (keep order by published date). */
