@@ -554,6 +554,8 @@ p { margin: 0 0 .8em; }
 .btn-sm { padding: 7px 13px; font-size: .84rem; }
 .btn-big { padding: 13px 24px; font-size: 1.05rem; }
 .quiz-topics { margin-bottom: 14px; }
+.quiz-levels { margin-bottom: 6px; }
+.quiz-level-hint { margin: 0 0 14px; }
 .quiz-start-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
 .quiz-settings {
   background: #eef6ff; border: 1px solid #cfe2ff; border-radius: 16px;

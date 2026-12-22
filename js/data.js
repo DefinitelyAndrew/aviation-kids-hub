@@ -33,6 +33,13 @@
       { id: 'ww1', label: 'First World War', emoji: '🪖' },
       { id: 'ww2', label: 'Second World War', emoji: '🎖️' },
       { id: 'planes', label: 'Aeroplanes', emoji: '🛩️' }
+    ],
+    levels: [
+      { id: 'super-easy', label: 'Super easy', emoji: '🐣', hint: 'For age 6. Very simple questions.' },
+      { id: 'easy', label: 'Easy', emoji: '🙂', hint: 'For age 7. Simple facts.' },
+      { id: 'medium', label: 'Medium', emoji: '🤔', hint: 'For age 8. A bit more thinking.' },
+      { id: 'hard', label: 'Hard', emoji: '😅', hint: 'For age 9. The wrong answers look close.' },
+      { id: 'super-hard', label: 'Super hard', emoji: '🔥', hint: 'For age 10. A big brain challenge!' }
     ]
   };
 

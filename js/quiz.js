@@ -6,7 +6,17 @@
   const D = window.APP_DATA;
   const Q = D.QUIZ;
   const KEY = 'aero.quiz.key';
+  const LEVEL_KEY = 'aero.quiz.level';
   const PROGRESS = 'aero.quiz.v1';
+  const FILE_KEY = (typeof window.AERO_QUIZ_KEY === 'string' ? window.AERO_QUIZ_KEY : '').trim();
+  const LEVELS = Q.levels;
+  const LEVEL_PROMPT = {
+    'super-easy': 'SUPER EASY (for a 6-year-old). Ask one-step questions about the most famous, basic facts. Use very short, simple words. The 3 wrong answers must be clearly wrong and easy to spot.',
+    'easy': 'EASY (for a 7-year-old). Ask simple questions about well-known facts. Use short, simple words. The wrong answers must be clearly wrong but believable.',
+    'medium': 'MEDIUM (for an 8-year-old). Ask about basic facts and simple ideas. The wrong answers must be believable, so the child has to think.',
+    'hard': 'HARD (for a 9-year-old). Ask questions that need some thinking or comparing two facts. The wrong answers must be close, but only one is clearly right.',
+    'super-hard': 'SUPER HARD (for a 10-year-old). Ask challenging questions that need two steps of thinking or careful comparing. The wrong answers must be very close, but not tricks and not unfair. Use simple English only.'
+  };
 
   const TOPIC_NAME = { ww1: 'First World War', ww2: 'Second World War', planes: 'Aeroplanes', mixed: 'Mixed' };
   const TOPIC_EMOJI = { ww1: '🪖', ww2: '🎖️', planes: '🛩️', mixed: '🎲' };
@@ -14,37 +24,37 @@
   /* Built-in question bank (used when no Groq key is set or Groq fails). */
   const BANK = [
     /* ---- First World War ---- */
-    { topic: 'ww1', question: 'In which year did the First World War begin?', options: ['1914', '1918', '1939', '1900'], answer: 0, fact: 'The First World War started in 1914 and ended in 1918.' },
-    { topic: 'ww1', question: 'In which year did the First World War end?', options: ['1918', '1914', '1920', '1945'], answer: 0, fact: 'The fighting stopped on 11 November 1918.' },
-    { topic: 'ww1', question: 'What does "armistice" mean?', options: ['An agreement to stop fighting', 'A type of tank', 'A big battle', 'A kind of helmet'], answer: 0, fact: 'The Armistice was the agreement that stopped the fighting in 1918.' },
-    { topic: 'ww1', question: 'At the start of WW1, what were aeroplanes mostly used for?', options: ['Looking at enemy places from the sky', 'Carrying passengers on holiday', 'Racing for prizes', 'Posting letters abroad'], answer: 0, fact: 'Aeroplanes were new then. Armies used them mostly to watch the enemy.' },
-    { topic: 'ww1', question: 'What is a long, deep ditch that soldiers fought from called?', options: ['A trench', 'A tunnel', 'A tower', 'A bridge'], answer: 0, fact: 'Soldiers lived and fought in trenches.' },
-    { topic: 'ww1', question: 'Which animals carried secret messages in WW1?', options: ['Carrier pigeons', 'Penguins', 'Sharks', 'Whales'], answer: 0, fact: 'Carrier pigeons flew messages across the battle lines.' },
-    { topic: 'ww1', question: 'Which famous pilot flew a bright red plane in WW1?', options: ['The Red Baron', 'Amelia Earhart', 'The Wright brothers', 'Neil Armstrong'], answer: 0, fact: 'The Red Baron was a German pilot called Manfred von Richthofen.' },
-    { topic: 'ww1', question: 'During WW1, many women took new jobs. What did they do?', options: ['Worked in factories and as nurses', 'Only stayed at home', 'Became kings', 'Built castles'], answer: 0, fact: 'Women made shells, built planes and worked as nurses.' },
+    { topic: 'ww1', question: 'In which year did the First World War begin?', options: ['1914', '1918', '1939', '1900'], answer: 0, fact: 'The First World War started in 1914 and ended in 1918.', level: 1 },
+    { topic: 'ww1', question: 'In which year did the First World War end?', options: ['1918', '1914', '1920', '1945'], answer: 0, fact: 'The fighting stopped on 11 November 1918.', level: 2 },
+    { topic: 'ww1', question: 'What does "armistice" mean?', options: ['An agreement to stop fighting', 'A type of tank', 'A big battle', 'A kind of helmet'], answer: 0, fact: 'The Armistice was the agreement that stopped the fighting in 1918.', level: 4 },
+    { topic: 'ww1', question: 'At the start of WW1, what were aeroplanes mostly used for?', options: ['Looking at enemy places from the sky', 'Carrying passengers on holiday', 'Racing for prizes', 'Posting letters abroad'], answer: 0, fact: 'Aeroplanes were new then. Armies used them mostly to watch the enemy.', level: 2 },
+    { topic: 'ww1', question: 'What is a long, deep ditch that soldiers fought from called?', options: ['A trench', 'A tunnel', 'A tower', 'A bridge'], answer: 0, fact: 'Soldiers lived and fought in trenches.', level: 1 },
+    { topic: 'ww1', question: 'Which animals carried secret messages in WW1?', options: ['Carrier pigeons', 'Penguins', 'Sharks', 'Whales'], answer: 0, fact: 'Carrier pigeons flew messages across the battle lines.', level: 2 },
+    { topic: 'ww1', question: 'Which famous pilot flew a bright red plane in WW1?', options: ['The Red Baron', 'Amelia Earhart', 'The Wright brothers', 'Neil Armstrong'], answer: 0, fact: 'The Red Baron was a German pilot called Manfred von Richthofen.', level: 3 },
+    { topic: 'ww1', question: 'During WW1, many women took new jobs. What did they do?', options: ['Worked in factories and as nurses', 'Only stayed at home', 'Became kings', 'Built castles'], answer: 0, fact: 'Women made shells, built planes and worked as nurses.', level: 3 },
 
     /* ---- Second World War ---- */
-    { topic: 'ww2', question: 'In which year did the Second World War begin?', options: ['1939', '1914', '1945', '1925'], answer: 0, fact: 'The Second World War started in 1939 and ended in 1945.' },
-    { topic: 'ww2', question: 'In which year did the Second World War end?', options: ['1945', '1939', '1918', '1950'], answer: 0, fact: 'The war in Europe ended in May 1945. Japan surrendered in August 1945.' },
-    { topic: 'ww2', question: 'Which machine did Germany use to send secret coded messages?', options: ['Enigma', 'Spitfire', 'Radar', 'Jeep'], answer: 0, fact: 'Codebreakers at Bletchley Park cracked the Enigma code.' },
-    { topic: 'ww2', question: 'Which famous British fighter plane flew in the Battle of Britain?', options: ['The Spitfire', 'The Titanic', 'The Rocket', 'The Tram'], answer: 0, fact: 'The Spitfire was a fast and famous fighter plane.' },
-    { topic: 'ww2', question: 'What was D-Day?', options: ['The day Allied soldiers landed in Normandy, France', 'The first day of WW1', 'A pilot\'s birthday', 'A type of radar'], answer: 0, fact: 'D-Day was 6 June 1944.' },
-    { topic: 'ww2', question: 'What is radar used for?', options: ['Finding planes and ships with radio waves', 'Cooking food', 'Sending letters', 'Washing clothes'], answer: 0, fact: 'Radar sends out radio waves. The waves bounce off planes and ships.' },
-    { topic: 'ww2', question: 'Why did many children carry gas masks in WW2?', options: ['To stay safe during air raids', 'For a school photo', 'To keep warm', 'To play music'], answer: 0, fact: 'People carried gas masks in case of a gas attack.' },
-    { topic: 'ww2', question: 'Who was the British Prime Minister during most of WW2?', options: ['Winston Churchill', 'Roald Dahl', 'Captain Cook', 'Neil Armstrong'], answer: 0, fact: 'Winston Churchill gave famous speeches to keep people hopeful.' },
-    { topic: 'ww2', question: 'What were air-raid shelters for?', options: ['Safe places to wait during bombing', 'Places to buy sweets', 'Bus stations', 'Airplane factories'], answer: 0, fact: 'Families went to shelters when enemy planes flew overhead.' },
+    { topic: 'ww2', question: 'In which year did the Second World War begin?', options: ['1939', '1914', '1945', '1925'], answer: 0, fact: 'The Second World War started in 1939 and ended in 1945.', level: 1 },
+    { topic: 'ww2', question: 'In which year did the Second World War end?', options: ['1945', '1939', '1918', '1950'], answer: 0, fact: 'The war in Europe ended in May 1945. Japan surrendered in August 1945.', level: 2 },
+    { topic: 'ww2', question: 'Which machine did Germany use to send secret coded messages?', options: ['Enigma', 'Spitfire', 'Radar', 'Jeep'], answer: 0, fact: 'Codebreakers at Bletchley Park cracked the Enigma code.', level: 3 },
+    { topic: 'ww2', question: 'Which famous British fighter plane flew in the Battle of Britain?', options: ['The Spitfire', 'The Titanic', 'The Rocket', 'The Tram'], answer: 0, fact: 'The Spitfire was a fast and famous fighter plane.', level: 2 },
+    { topic: 'ww2', question: 'What was D-Day?', options: ['The day Allied soldiers landed in Normandy, France', 'The first day of WW1', 'A pilot\'s birthday', 'A type of radar'], answer: 0, fact: 'D-Day was 6 June 1944.', level: 3 },
+    { topic: 'ww2', question: 'What is radar used for?', options: ['Finding planes and ships with radio waves', 'Cooking food', 'Sending letters', 'Washing clothes'], answer: 0, fact: 'Radar sends out radio waves. The waves bounce off planes and ships.', level: 3 },
+    { topic: 'ww2', question: 'Why did many children carry gas masks in WW2?', options: ['To stay safe during air raids', 'For a school photo', 'To keep warm', 'To play music'], answer: 0, fact: 'People carried gas masks in case of a gas attack.', level: 3 },
+    { topic: 'ww2', question: 'Who was the British Prime Minister during most of WW2?', options: ['Winston Churchill', 'Roald Dahl', 'Captain Cook', 'Neil Armstrong'], answer: 0, fact: 'Winston Churchill gave famous speeches to keep people hopeful.', level: 4 },
+    { topic: 'ww2', question: 'What were air-raid shelters for?', options: ['Safe places to wait during bombing', 'Places to buy sweets', 'Bus stations', 'Airplane factories'], answer: 0, fact: 'Families went to shelters when enemy planes flew overhead.', level: 2 },
 
     /* ---- Aeroplanes ---- */
-    { topic: 'planes', question: 'What are the four forces of flight?', options: ['Lift, weight, thrust and drag', 'Wind, rain, sun and snow', 'Push, pull, jump and run', 'Speed, colour, size and shape'], answer: 0, fact: 'Lift goes up, weight goes down, thrust goes forward and drag pulls back.' },
-    { topic: 'planes', question: 'What part of an aeroplane pushes it forward?', options: ['The engines', 'The tail fin', 'The windows', 'The seats'], answer: 0, fact: 'Jet engines push air backwards. That thrust moves the plane forward.' },
-    { topic: 'planes', question: 'Why is a wing curved on top?', options: ['It helps make lift', 'It makes the plane heavier', 'It only makes the plane quieter', 'It helps the plane stop'], answer: 0, fact: 'Air flows faster over the curved top of a wing. This helps lift the plane.' },
-    { topic: 'planes', question: 'What is the cockpit?', options: ['The place where the pilot sits and flies the plane', 'The luggage room', 'The engine room', 'The kitchen'], answer: 0, fact: 'The pilot flies the plane from the cockpit.' },
-    { topic: 'planes', question: 'Who made the first successful powered aeroplane flight?', options: ['The Wright brothers', 'The Red Baron', 'Amelia Earhart', 'Winston Churchill'], answer: 0, fact: 'The Wright brothers flew their plane in 1903 in the USA.' },
-    { topic: 'planes', question: 'What does the fan at the front of a jet engine do?', options: ['Sucks in air', 'Makes the runway longer', 'Turns on the lights', 'Lowers the wheels'], answer: 0, fact: 'A jet engine pulls in air, squeezes it, burns fuel and pushes gas out fast.' },
-    { topic: 'planes', question: 'Why do high-flying planes keep the cabin pressurised?', options: ['So people have enough air to breathe', 'To make the plane heavier', 'To help the plane fly backwards', 'To keep the food cold'], answer: 0, fact: 'The air is very thin high up. Pressurising the cabin gives people enough air.' },
-    { topic: 'planes', question: 'What do flaps on a wing do for take-off and landing?', options: ['Give more lift at slower speeds', 'Make the plane lighter', 'Stop the radio', 'Clean the windows'], answer: 0, fact: 'Flaps move out to help the plane fly slowly without falling.' },
-    { topic: 'planes', question: 'What does air traffic control do?', options: ['Guides planes safely in the sky and on the ground', 'Sells plane tickets', 'Paints aeroplanes', 'Bakes bread for pilots'], answer: 0, fact: 'Air traffic controllers tell pilots when to land and take off.' },
-    { topic: 'planes', question: 'What is the tail fin for?', options: ['Keeping the plane steady and pointing the right way', 'Holding the passengers', 'Making the plane go faster uphill', 'Storing bags'], answer: 0, fact: 'The vertical tail fin keeps the plane straight. The tail also helps control up and down.' }
+    { topic: 'planes', question: 'What are the four forces of flight?', options: ['Lift, weight, thrust and drag', 'Wind, rain, sun and snow', 'Push, pull, jump and run', 'Speed, colour, size and shape'], answer: 0, fact: 'Lift goes up, weight goes down, thrust goes forward and drag pulls back.', level: 3 },
+    { topic: 'planes', question: 'What part of an aeroplane pushes it forward?', options: ['The engines', 'The tail fin', 'The windows', 'The seats'], answer: 0, fact: 'Jet engines push air backwards. That thrust moves the plane forward.', level: 1 },
+    { topic: 'planes', question: 'Why is a wing curved on top?', options: ['It helps make lift', 'It makes the plane heavier', 'It only makes the plane quieter', 'It helps the plane stop'], answer: 0, fact: 'Air flows faster over the curved top of a wing. This helps lift the plane.', level: 4 },
+    { topic: 'planes', question: 'What is the cockpit?', options: ['The place where the pilot sits and flies the plane', 'The luggage room', 'The engine room', 'The kitchen'], answer: 0, fact: 'The pilot flies the plane from the cockpit.', level: 1 },
+    { topic: 'planes', question: 'Who made the first successful powered aeroplane flight?', options: ['The Wright brothers', 'The Red Baron', 'Amelia Earhart', 'Winston Churchill'], answer: 0, fact: 'The Wright brothers flew their plane in 1903 in the USA.', level: 2 },
+    { topic: 'planes', question: 'What does the fan at the front of a jet engine do?', options: ['Sucks in air', 'Makes the runway longer', 'Turns on the lights', 'Lowers the wheels'], answer: 0, fact: 'A jet engine pulls in air, squeezes it, burns fuel and pushes gas out fast.', level: 3 },
+    { topic: 'planes', question: 'Why do high-flying planes keep the cabin pressurised?', options: ['So people have enough air to breathe', 'To make the plane heavier', 'To help the plane fly backwards', 'To keep the food cold'], answer: 0, fact: 'The air is very thin high up. Pressurising the cabin gives people enough air.', level: 5 },
+    { topic: 'planes', question: 'What do flaps on a wing do for take-off and landing?', options: ['Give more lift at slower speeds', 'Make the plane lighter', 'Stop the radio', 'Clean the windows'], answer: 0, fact: 'Flaps move out to help the plane fly slowly without falling.', level: 4 },
+    { topic: 'planes', question: 'What does air traffic control do?', options: ['Guides planes safely in the sky and on the ground', 'Sells plane tickets', 'Paints aeroplanes', 'Bakes bread for pilots'], answer: 0, fact: 'Air traffic controllers tell pilots when to land and take off.', level: 2 },
+    { topic: 'planes', question: 'What is the tail fin for?', options: ['Keeping the plane steady and pointing the right way', 'Holding the passengers', 'Making the plane go faster uphill', 'Storing bags'], answer: 0, fact: 'The vertical tail fin keeps the plane straight. The tail also helps control up and down.', level: 4 }
   ];
 
   let root = null;
@@ -62,6 +72,7 @@
   let loadingMsg = '';
   let settingsOpen = false;
   let keyMsg = '';
+  let level = 'easy';
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -80,8 +91,32 @@
     return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   }
 
-  function getKey() {
+  function localKey() {
     try { return (localStorage.getItem(KEY) || '').trim(); } catch (e) { return ''; }
+  }
+
+  function getKey() { return localKey() || FILE_KEY; }
+
+  function levelIndex() {
+    const i = LEVELS.findIndex(l => l.id === level);
+    return i < 0 ? 1 : i;
+  }
+
+  function levelNumber() { return levelIndex() + 1; }
+
+  function levelLabel() { return LEVELS[levelIndex()] || LEVELS[1]; }
+
+  function loadLevel() {
+    try {
+      const v = localStorage.getItem(LEVEL_KEY);
+      if (v && LEVELS.some(l => l.id === v)) return v;
+    } catch (e) { /* ignore */ }
+    return 'easy';
+  }
+
+  function setLevel(v) {
+    level = v;
+    try { localStorage.setItem(LEVEL_KEY, v); } catch (e) { /* ignore */ }
   }
 
   function setKey(k) {
@@ -116,6 +151,10 @@
     const pool = BANK.filter(q => t === 'mixed' || q.topic === t);
     let fresh = pool.filter(q => !avoidSet.has(norm(q.question)));
     if (fresh.length < count) fresh = pool;
+    /* Prefer questions near the chosen difficulty. Fall back to all if too few. */
+    const target = levelNumber();
+    const near = fresh.filter(q => Math.abs((q.level || 3) - target) <= 1);
+    if (near.length >= count) fresh = near;
     return shuffle(fresh).slice(0, count).map(q => {
       const correct = q.options[q.answer];
       const mixed = shuffle(q.options);
@@ -201,12 +240,13 @@
       messages: [
         {
           role: 'system',
-          content: 'You write short, accurate, child-friendly multiple-choice quiz questions for a bright 7-year-old boy who loves aeroplanes. Use simple English. Use only well-known, simple facts from primary-school level history and science. Never include scary or violent details. Return JSON only.'
+          content: 'You write short, accurate, child-friendly multiple-choice quiz questions for children aged 6 to 10 who love aeroplanes. Use simple English. Use only well-known, simple facts from primary-school level history and science. Never include scary or violent details. Return JSON only.'
         },
         {
           role: 'user',
           content: 'Create ' + count + ' brand-new questions about ' + topicText + '. ' +
-            'Each question must have exactly 4 answer options and exactly one correct answer. ' +
+            'Difficulty: ' + (LEVEL_PROMPT[level] || LEVEL_PROMPT.easy) + ' ' +
+            'The questions must suit the chosen difficulty. They must be fair, and never scary. ' +
             'Vary where the correct answer sits. Do not use "all of the above" or "none of the above". ' +
             'Do not repeat any of these earlier questions: ' + avoidText + '. ' +
             'Return JSON with this exact shape: {"questions":[{"topic":"ww1 or ww2 or planes","question":"...","options":["...","...","...","..."],"answer":0,"fact":"one short fun fact that explains the answer"}]}. ' +
@@ -323,23 +363,28 @@
   }
 
   function settingsHtml(key) {
+    const fileOn = !!FILE_KEY;
+    const hasLocal = !!localKey();
     const msg = keyMsg || (key
-      ? 'AI quizzes are on. Each round asks Groq for new questions.'
+      ? (hasLocal ? 'AI quizzes are on. Each round asks Groq for new questions.' : 'AI quizzes are on with the key from js/quiz-key.js.')
       : 'Without a key, the quiz uses the built-in question bank.');
     return '' +
       '<div class="quiz-settings">' +
         '<p><b>For parents.</b> Aero Academy asks Groq for fresh quiz questions. Groq needs a free API key. ' +
-        'The key is saved only in this browser on this device. It is never added to the website files.</p>' +
+        (fileOn
+          ? 'A key is already set in <code>js/quiz-key.js</code>, so every device uses it. A key saved below replaces it on this browser only.'
+          : 'Put the key in <code>js/quiz-key.js</code> to use it on every device, or save it below in this browser only.') + '</p>' +
         '<ol>' +
           '<li>Open <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> and make a free account.</li>' +
           '<li>Click <b>Create API Key</b>, then copy the key. It starts with <code>gsk_</code>.</li>' +
-          '<li>Paste the key below and press <b>Save</b>.</li>' +
+          '<li>Paste the key into <code>js/quiz-key.js</code> and push it to GitHub, or paste it below and press <b>Save</b>.</li>' +
         '</ol>' +
+        '<p class="small"><b>Note:</b> this website repo is public. A key in <code>js/quiz-key.js</code> can be read by anyone. If the key leaks, delete it at console.groq.com and make a new one.</p>' +
         '<div class="custom-row">' +
           '<input id="quiz-key" type="password" autocomplete="off" spellcheck="false" placeholder="' +
             (key ? 'Key saved ✓ — paste a new key to change it' : 'Paste your Groq key (gsk_…)') + '">' +
           '<button class="btn primary" type="button" id="quiz-key-save">Save</button>' +
-          (key ? '<button class="btn ghost" type="button" id="quiz-key-remove">Remove key</button>' : '') +
+          (hasLocal ? '<button class="btn ghost" type="button" id="quiz-key-remove">Remove saved key</button>' : '') +
         '</div>' +
         '<p class="muted small" id="quiz-key-msg">' + esc(msg) + '</p>' +
       '</div>';
@@ -394,14 +439,19 @@
         '<div class="chips quiz-topics">' +
           Q.topics.map(t => '<button class="chip' + (topic === t.id ? ' active' : '') + '" type="button" data-topic="' + t.id + '">' + t.emoji + ' ' + esc(t.label) + '</button>').join('') +
         '</div>' +
+        '<h2>Pick a difficulty</h2>' +
+        '<div class="chips quiz-topics quiz-levels">' +
+          LEVELS.map(l => '<button class="chip' + (level === l.id ? ' active' : '') + '" type="button" data-level="' + l.id + '">' + l.emoji + ' ' + esc(l.label) + '</button>').join('') +
+        '</div>' +
+        '<p class="muted small quiz-level-hint">' + esc(levelLabel().hint) + '</p>' +
         '<div class="quiz-start-row">' +
           '<button class="btn primary btn-big" type="button" id="quiz-start">Start quiz ▶</button>' +
           '<span class="muted small">' + Q.questionsPerRound + ' questions in a round · new questions every time</span>' +
         '</div>' +
         '<p class="muted small">' +
           (key
-            ? 'Groq makes fresh questions for every round. If Groq is busy, built-in questions are used instead.'
-            : 'Want new AI questions every time? A parent can add a free Groq API key in <b>AI settings</b>. This is done once on this device.') +
+            ? 'Groq makes fresh questions for every round at the difficulty you pick. If Groq is busy, built-in questions are used instead.'
+            : 'Want new AI questions every time? A parent can put a free Groq API key in <code>js/quiz-key.js</code>, or add it in <b>AI settings</b>.') +
         '</p>' +
       '</div>' +
       '<div class="quiz-stats-row">' +
@@ -417,6 +467,9 @@
     });
     root.querySelectorAll('[data-topic]').forEach(b => {
       b.addEventListener('click', () => { topic = b.getAttribute('data-topic'); render(); });
+    });
+    root.querySelectorAll('[data-level]').forEach(b => {
+      b.addEventListener('click', () => { setLevel(b.getAttribute('data-level')); render(); });
     });
     root.querySelector('#quiz-start').addEventListener('click', startQuiz);
     if (settingsOpen) bindSettings();
@@ -475,6 +528,7 @@
     root.innerHTML = '' +
       '<div class="quiz-topline">' +
         '<span class="badge">' + (TOPIC_EMOJI[topic] || '🎲') + ' ' + esc(TOPIC_NAME[topic] || 'Mixed') + '</span>' +
+        '<span class="badge">' + levelLabel().emoji + ' ' + esc(levelLabel().label) + '</span>' +
         '<span class="muted small">' + (source === 'ai' ? '✨ Questions by Groq AI' : 'Built-in question bank') + '</span>' +
         '<span class="quiz-progress-text">Question ' + (idx + 1) + ' of ' + round.length + ' · Score ' + score + '</span>' +
       '</div>' +
@@ -536,6 +590,7 @@
 
   function mount(container) {
     root = container;
+    level = loadLevel();
     phase = 'home';
     settingsOpen = false;
     keyMsg = '';
