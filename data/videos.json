@@ -1,6 +1,16 @@
 {
-  "updatedAt": "2026-12-22T07:02:56.725Z",
+  "updatedAt": "2026-12-22T07:29:16.703Z",
   "videos": [
+    {
+      "id": "J58QrRNhJOg",
+      "title": "How Do Penguins Stay Warm? 🐧",
+      "channel": "Art for Kids Hub",
+      "channelId": "artforkidshub",
+      "ytChannelId": "UC5XMF3Inoi8R9nSI8ChOsdQ",
+      "genre": "art",
+      "published": "2026-12-21T21:00:15+00:00",
+      "thumb": "https://i.ytimg.com/vi/J58QrRNhJOg/hqdefault.jpg"
+    },
     {
       "id": "EHwUGPas2CI",
       "title": "AD | Epic Science Reactions! 🧪 | Nat Geo Kids",
@@ -30,6 +40,16 @@
       "genre": "airports",
       "published": "2026-12-21T17:33:09+00:00",
       "thumb": "https://i.ytimg.com/vi/Pwsl4oKwDDs/hqdefault.jpg"
+    },
+    {
+      "id": "iiwuPXKrZ5k",
+      "title": "How To Draw A Baby Polar Bear Hugging A Christmas Present",
+      "channel": "Art for Kids Hub",
+      "channelId": "artforkidshub",
+      "ytChannelId": "UC5XMF3Inoi8R9nSI8ChOsdQ",
+      "genre": "art",
+      "published": "2026-12-21T16:00:24+00:00",
+      "thumb": "https://i.ytimg.com/vi/iiwuPXKrZ5k/hqdefault.jpg"
     },
     {
       "id": "sxicv91axjg",
@@ -70,6 +90,36 @@
       "genre": "maths",
       "published": "2026-12-21T11:00:11+00:00",
       "thumb": "https://i.ytimg.com/vi/Tg1pqY2sFZs/hqdefault.jpg"
+    },
+    {
+      "id": "H7tA1vmZWGY",
+      "title": "Did Olivia’s Drawing Just Give Us a Thumbs Up? 👍",
+      "channel": "Art for Kids Hub",
+      "channelId": "artforkidshub",
+      "ytChannelId": "UC5XMF3Inoi8R9nSI8ChOsdQ",
+      "genre": "art",
+      "published": "2026-12-20T21:00:11+00:00",
+      "thumb": "https://i.ytimg.com/vi/H7tA1vmZWGY/hqdefault.jpg"
+    },
+    {
+      "id": "csVJOYVW2VY",
+      "title": "Powerful voices - How singing together makes us happy | DW Documentary",
+      "channel": "DW Documentary",
+      "channelId": "dwdoc",
+      "ytChannelId": "UCW39zufHfsuGgpLviKh297Q",
+      "genre": "documentary",
+      "published": "2026-12-20T17:00:08+00:00",
+      "thumb": "https://i.ytimg.com/vi/csVJOYVW2VY/hqdefault.jpg"
+    },
+    {
+      "id": "Nb1Id0Piu0w",
+      "title": "How To Draw A Christmas Tree Running Away From A Kitten",
+      "channel": "Art for Kids Hub",
+      "channelId": "artforkidshub",
+      "ytChannelId": "UC5XMF3Inoi8R9nSI8ChOsdQ",
+      "genre": "art",
+      "published": "2026-12-20T16:00:10+00:00",
+      "thumb": "https://i.ytimg.com/vi/Nb1Id0Piu0w/hqdefault.jpg"
     },
     {
       "id": "duwJiW5y7TY",
@@ -132,6 +182,16 @@
       "thumb": "https://i.ytimg.com/vi/wjJv_mWhGAk/hqdefault.jpg"
     },
     {
+      "id": "IaHyPAQI5YU",
+      "title": "Sketchbook Challenge: Give An Animal The Wrong Job At Santa’s Workshop",
+      "channel": "Art for Kids Hub",
+      "channelId": "artforkidshub",
+      "ytChannelId": "UC5XMF3Inoi8R9nSI8ChOsdQ",
+      "genre": "art",
+      "published": "2026-12-19T21:08:05+00:00",
+      "thumb": "https://i.ytimg.com/vi/IaHyPAQI5YU/hqdefault.jpg"
+    },
+    {
       "id": "YZMXaBbRCUU",
       "title": "AD | Fizzing, Foaming Fun with the Nat Geo Amazing Reactions Chemistry Set! 🧪 | Nat Geo Kids",
       "channel": "Nat Geo Kids",
@@ -162,6 +222,26 @@
       "thumb": "https://i.ytimg.com/vi/WydjD0xiMhc/hqdefault.jpg"
     },
     {
+      "id": "1-_NrdthIFE",
+      "title": "A long journey to motherhood | DW Documentary",
+      "channel": "DW Documentary",
+      "channelId": "dwdoc",
+      "ytChannelId": "UCW39zufHfsuGgpLviKh297Q",
+      "genre": "documentary",
+      "published": "2026-12-19T14:00:39+00:00",
+      "thumb": "https://i.ytimg.com/vi/1-_NrdthIFE/hqdefault.jpg"
+    },
+    {
+      "id": "aveYxW09vYI",
+      "title": "Great TED Talk for Learning English",
+      "channel": "Learn English With TV Series",
+      "channelId": "englishtv",
+      "ytChannelId": "UCKgpamMlm872zkGDcBJHYDg",
+      "genre": "english",
+      "published": "2026-12-19T14:00:31+00:00",
+      "thumb": "https://i.ytimg.com/vi/aveYxW09vYI/hqdefault.jpg"
+    },
+    {
       "id": "89VT2fQhVIw",
       "title": "How a Texas Football Player Became A Cartel Boss in Mexico",
       "channel": "National Geographic",
@@ -172,6 +252,16 @@
       "thumb": "https://i.ytimg.com/vi/89VT2fQhVIw/hqdefault.jpg"
     },
     {
+      "id": "cWcGtaAk95Y",
+      "title": "What Did Mister Maker Learn At Childline? 💚 🎨 #MisterMaker #Childline #NSPCC #Shorts",
+      "channel": "Mister Maker",
+      "channelId": "mistermaker",
+      "ytChannelId": "UC3hGM2kxOs8vRYCcvfH6vuw",
+      "genre": "art",
+      "published": "2026-12-19T14:00:02+00:00",
+      "thumb": "https://i.ytimg.com/vi/cWcGtaAk95Y/hqdefault.jpg"
+    },
+    {
       "id": "VO4FtU8XTGI",
       "title": "Decorate a Holiday Tree! 🎄 Gabby's Dollhouse: Makers and Bakers Holiday | Netflix Playground",
       "channel": "Netflix Jr.",
@@ -180,6 +270,16 @@
       "genre": "stories",
       "published": "2026-12-19T14:00:00+00:00",
       "thumb": "https://i.ytimg.com/vi/VO4FtU8XTGI/hqdefault.jpg"
+    },
+    {
+      "id": "Dt8jyj4aaBQ",
+      "title": "Mister Maker 🎨 Make Your Own Games! | FULL EPISODE COMPILATION - Arts & Crafts",
+      "channel": "Mister Maker",
+      "channelId": "mistermaker",
+      "ytChannelId": "UC3hGM2kxOs8vRYCcvfH6vuw",
+      "genre": "art",
+      "published": "2026-12-19T12:00:40+00:00",
+      "thumb": "https://i.ytimg.com/vi/Dt8jyj4aaBQ/hqdefault.jpg"
     },
     {
       "id": "UCNkdmv_Jbo",
@@ -200,6 +300,16 @@
       "genre": "maths",
       "published": "2026-12-18T18:00:23+00:00",
       "thumb": "https://i.ytimg.com/vi/uS88qlA8Ai4/hqdefault.jpg"
+    },
+    {
+      "id": "1AEqyI-cE9E",
+      "title": "The diamond rush - Myth, power and marketing | DW Documentary",
+      "channel": "DW Documentary",
+      "channelId": "dwdoc",
+      "ytChannelId": "UCW39zufHfsuGgpLviKh297Q",
+      "genre": "documentary",
+      "published": "2026-12-18T17:00:02+00:00",
+      "thumb": "https://i.ytimg.com/vi/1AEqyI-cE9E/hqdefault.jpg"
     },
     {
       "id": "-80aVf7fEfE",
@@ -272,6 +382,26 @@
       "thumb": "https://i.ytimg.com/vi/9UIBFSU0Eyc/hqdefault.jpg"
     },
     {
+      "id": "HyusEfLCbyc",
+      "title": "How To Draw A Baby Reindeer Learning To Fly",
+      "channel": "Art for Kids Hub",
+      "channelId": "artforkidshub",
+      "ytChannelId": "UC5XMF3Inoi8R9nSI8ChOsdQ",
+      "genre": "art",
+      "published": "2026-12-18T00:39:03+00:00",
+      "thumb": "https://i.ytimg.com/vi/HyusEfLCbyc/hqdefault.jpg"
+    },
+    {
+      "id": "K99JNqKayyI",
+      "title": "How does fear influence how we think and act? | DW Documentary",
+      "channel": "DW Documentary",
+      "channelId": "dwdoc",
+      "ytChannelId": "UCW39zufHfsuGgpLviKh297Q",
+      "genre": "documentary",
+      "published": "2026-12-17T17:00:17+00:00",
+      "thumb": "https://i.ytimg.com/vi/K99JNqKayyI/hqdefault.jpg"
+    },
+    {
       "id": "5sI0GF9YvW4",
       "title": "Scientists Found Fish Getting High At The Bottom of Antarctica. Ocean Unknown Ep 2 out now!",
       "channel": "National Geographic",
@@ -300,6 +430,16 @@
       "genre": "stories",
       "published": "2026-12-17T15:00:00+00:00",
       "thumb": "https://i.ytimg.com/vi/W-td2quStD4/hqdefault.jpg"
+    },
+    {
+      "id": "syR-NlRuvUI",
+      "title": "The Dutch woman who joined Colombia's FARC guerrilla | DW Documentary",
+      "channel": "DW Documentary",
+      "channelId": "dwdoc",
+      "ytChannelId": "UCW39zufHfsuGgpLviKh297Q",
+      "genre": "documentary",
+      "published": "2026-12-17T14:00:38+00:00",
+      "thumb": "https://i.ytimg.com/vi/syR-NlRuvUI/hqdefault.jpg"
     },
     {
       "id": "4pHL1gKEbjU",
@@ -340,6 +480,26 @@
       "genre": "aviation",
       "published": "2026-12-16T20:31:36+00:00",
       "thumb": "https://i.ytimg.com/vi/RL4e602ZrG4/hqdefault.jpg"
+    },
+    {
+      "id": "6hRVbq6cxu4",
+      "title": "Fantasy - Our longing for other worlds | DW Documentary",
+      "channel": "DW Documentary",
+      "channelId": "dwdoc",
+      "ytChannelId": "UCW39zufHfsuGgpLviKh297Q",
+      "genre": "documentary",
+      "published": "2026-12-16T17:00:29+00:00",
+      "thumb": "https://i.ytimg.com/vi/6hRVbq6cxu4/hqdefault.jpg"
+    },
+    {
+      "id": "vig6oemGUBY",
+      "title": "Learn English with HOTEL TRANSYLVANIA",
+      "channel": "Learn English With TV Series",
+      "channelId": "englishtv",
+      "ytChannelId": "UCKgpamMlm872zkGDcBJHYDg",
+      "genre": "english",
+      "published": "2026-12-16T14:00:15+00:00",
+      "thumb": "https://i.ytimg.com/vi/vig6oemGUBY/hqdefault.jpg"
     },
     {
       "id": "0JtSMutdesU",
@@ -392,6 +552,26 @@
       "thumb": "https://i.ytimg.com/vi/ihgGmBdVfp4/hqdefault.jpg"
     },
     {
+      "id": "a2K93mKzG74",
+      "title": "Mister Maker 🎨 Secret Storage & Useful Makes! | FULL EPISODE COMPILATION - Arts & Crafts",
+      "channel": "Mister Maker",
+      "channelId": "mistermaker",
+      "ytChannelId": "UC3hGM2kxOs8vRYCcvfH6vuw",
+      "genre": "art",
+      "published": "2026-12-15T12:00:05+00:00",
+      "thumb": "https://i.ytimg.com/vi/a2K93mKzG74/hqdefault.jpg"
+    },
+    {
+      "id": "EFdSB-PtPmI",
+      "title": "Mister Maker Visits The NSPCC! #Childline #NSPCC #Shorts",
+      "channel": "Mister Maker",
+      "channelId": "mistermaker",
+      "ytChannelId": "UC3hGM2kxOs8vRYCcvfH6vuw",
+      "genre": "art",
+      "published": "2026-12-14T17:00:19+00:00",
+      "thumb": "https://i.ytimg.com/vi/EFdSB-PtPmI/hqdefault.jpg"
+    },
+    {
       "id": "YnPmbrnVoVI",
       "title": "🎄 The Craziest Christmas Mission Ever! 🎅 | Odd Squad | STEM Shows for Kids",
       "channel": "Odd Squad",
@@ -420,6 +600,26 @@
       "genre": "aviation",
       "published": "2026-12-12T16:00:06+00:00",
       "thumb": "https://i.ytimg.com/vi/UcX-0P0-Xy0/hqdefault.jpg"
+    },
+    {
+      "id": "pPt-u983hPU",
+      "title": "Learn English with AVENGERS: Endgame",
+      "channel": "Learn English With TV Series",
+      "channelId": "englishtv",
+      "ytChannelId": "UCKgpamMlm872zkGDcBJHYDg",
+      "genre": "english",
+      "published": "2026-12-12T14:00:10+00:00",
+      "thumb": "https://i.ytimg.com/vi/pPt-u983hPU/hqdefault.jpg"
+    },
+    {
+      "id": "YblUlEPxnFA",
+      "title": "Mister Maker 🎨 Splats, Drips & Messy Art! | FULL EPISODE COMPILATION - Arts & Crafts",
+      "channel": "Mister Maker",
+      "channelId": "mistermaker",
+      "ytChannelId": "UC3hGM2kxOs8vRYCcvfH6vuw",
+      "genre": "art",
+      "published": "2026-12-12T12:00:09+00:00",
+      "thumb": "https://i.ytimg.com/vi/YblUlEPxnFA/hqdefault.jpg"
     },
     {
       "id": "7Ukfv3lzyNI",
@@ -452,6 +652,16 @@
       "thumb": "https://i.ytimg.com/vi/2i-S2N7cENw/hqdefault.jpg"
     },
     {
+      "id": "YMjRwF8FPSg",
+      "title": "Learn English with Home Alone — Kevin Defends His House",
+      "channel": "Learn English With TV Series",
+      "channelId": "englishtv",
+      "ytChannelId": "UCKgpamMlm872zkGDcBJHYDg",
+      "genre": "english",
+      "published": "2026-12-09T14:00:10+00:00",
+      "thumb": "https://i.ytimg.com/vi/YMjRwF8FPSg/hqdefault.jpg"
+    },
+    {
       "id": "hrISPUpa3sc",
       "title": "How to walk correctly - Allegra Pearl",
       "channel": "TED-Ed",
@@ -460,6 +670,16 @@
       "genre": "aviation",
       "published": "2026-12-08T16:00:56+00:00",
       "thumb": "https://i.ytimg.com/vi/hrISPUpa3sc/hqdefault.jpg"
+    },
+    {
+      "id": "WgLG6QzVmMY",
+      "title": "Mister Maker 🎨 Music Makers & Noisy Crafts! | FULL EPISODE COMPILATION - Arts & Crafts",
+      "channel": "Mister Maker",
+      "channelId": "mistermaker",
+      "ytChannelId": "UC3hGM2kxOs8vRYCcvfH6vuw",
+      "genre": "art",
+      "published": "2026-12-08T12:00:27+00:00",
+      "thumb": "https://i.ytimg.com/vi/WgLG6QzVmMY/hqdefault.jpg"
     },
     {
       "id": "y1Wg-UhBo1s",
@@ -500,6 +720,16 @@
       "genre": "aviation",
       "published": "2026-12-05T16:00:07+00:00",
       "thumb": "https://i.ytimg.com/vi/qrNAnlTXzPM/hqdefault.jpg"
+    },
+    {
+      "id": "Spc-20d68RI",
+      "title": "Learn English with Podcasts – Brazilian Superstar ANITTA",
+      "channel": "Learn English With TV Series",
+      "channelId": "englishtv",
+      "ytChannelId": "UCKgpamMlm872zkGDcBJHYDg",
+      "genre": "english",
+      "published": "2026-12-05T14:00:00+00:00",
+      "thumb": "https://i.ytimg.com/vi/Spc-20d68RI/hqdefault.jpg"
     },
     {
       "id": "0gqgMZjcJ4A",
@@ -560,6 +790,16 @@
       "genre": "airports",
       "published": "2026-12-03T10:03:15+00:00",
       "thumb": "https://i.ytimg.com/vi/KEm9fmG1KWo/hqdefault.jpg"
+    },
+    {
+      "id": "WBDX7RJJkYc",
+      "title": "Learn English with THE LION KING — Rafiki & Simba",
+      "channel": "Learn English With TV Series",
+      "channelId": "englishtv",
+      "ytChannelId": "UCKgpamMlm872zkGDcBJHYDg",
+      "genre": "english",
+      "published": "2026-12-02T14:00:01+00:00",
+      "thumb": "https://i.ytimg.com/vi/WBDX7RJJkYc/hqdefault.jpg"
     },
     {
       "id": "5aERwRODlPE",
@@ -892,6 +1132,56 @@
       "thumb": "https://i.ytimg.com/vi/RjbJwnUd3Pw/hqdefault.jpg"
     },
     {
+      "id": "4VinwOQkHGg",
+      "title": "The Yuckiest Animals | SciShow Kids Compilation",
+      "channel": "SciShow Kids",
+      "channelId": "scishowkids",
+      "ytChannelId": "UCRFIPG2u1DxKLNuE3y2SjHA",
+      "genre": "aviation",
+      "published": "2025-05-27T10:00:16+00:00",
+      "thumb": "https://i.ytimg.com/vi/4VinwOQkHGg/hqdefault.jpg"
+    },
+    {
+      "id": "WX_E1CAZjaQ",
+      "title": "KABOOM! All About Volcanoes! | SciShow Kids Compilation",
+      "channel": "SciShow Kids",
+      "channelId": "scishowkids",
+      "ytChannelId": "UCRFIPG2u1DxKLNuE3y2SjHA",
+      "genre": "aviation",
+      "published": "2025-05-19T10:01:01+00:00",
+      "thumb": "https://i.ytimg.com/vi/WX_E1CAZjaQ/hqdefault.jpg"
+    },
+    {
+      "id": "0jKoOUZ1GBM",
+      "title": "Every Kind of Volcano | SciShow Kids",
+      "channel": "SciShow Kids",
+      "channelId": "scishowkids",
+      "ytChannelId": "UCRFIPG2u1DxKLNuE3y2SjHA",
+      "genre": "aviation",
+      "published": "2025-05-12T14:42:19+00:00",
+      "thumb": "https://i.ytimg.com/vi/0jKoOUZ1GBM/hqdefault.jpg"
+    },
+    {
+      "id": "GJuO4MzYrtI",
+      "title": "Thank You Teachers! | SciShow Kids",
+      "channel": "SciShow Kids",
+      "channelId": "scishowkids",
+      "ytChannelId": "UCRFIPG2u1DxKLNuE3y2SjHA",
+      "genre": "aviation",
+      "published": "2025-05-04T09:00:18+00:00",
+      "thumb": "https://i.ytimg.com/vi/GJuO4MzYrtI/hqdefault.jpg"
+    },
+    {
+      "id": "8qdYCpSW2eY",
+      "title": "The Biggest Volcano Ever is in Space! | SciShow Kids",
+      "channel": "SciShow Kids",
+      "channelId": "scishowkids",
+      "ytChannelId": "UCRFIPG2u1DxKLNuE3y2SjHA",
+      "genre": "aviation",
+      "published": "2025-04-28T10:00:21+00:00",
+      "thumb": "https://i.ytimg.com/vi/8qdYCpSW2eY/hqdefault.jpg"
+    },
+    {
       "id": "itj2t8Fv8xs",
       "title": "How I recreated Hoover Dam in 3D (historical accuracy, research, modeling, and more)",
       "channel": "Animagraffs",
@@ -900,6 +1190,16 @@
       "genre": "aviation",
       "published": "2025-04-26T20:00:37+00:00",
       "thumb": "https://i.ytimg.com/vi/itj2t8Fv8xs/hqdefault.jpg"
+    },
+    {
+      "id": "YR4wtGWK7eE",
+      "title": "Hawai’i: Land of Volcanoes | SciShow Kids",
+      "channel": "SciShow Kids",
+      "channelId": "scishowkids",
+      "ytChannelId": "UCRFIPG2u1DxKLNuE3y2SjHA",
+      "genre": "aviation",
+      "published": "2025-04-14T10:01:01+00:00",
+      "thumb": "https://i.ytimg.com/vi/YR4wtGWK7eE/hqdefault.jpg"
     },
     {
       "id": "5cWaLcM7Y-o",
