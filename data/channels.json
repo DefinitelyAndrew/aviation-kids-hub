@@ -1,0 +1,410 @@
+[
+  {
+    "id": "scishowkids",
+    "name": "SciShow Kids",
+    "handle": "SciShowKids",
+    "channelId": "UCRFIPG2u1DxKLNuE3y2SjHA",
+    "url": "https://www.youtube.com/@SciShowKids",
+    "genre": "aviation",
+    "emoji": "✈️",
+    "type": "youtube",
+    "star": true,
+    "blurb": "Simple science videos that explain how aeroplanes fly.",
+    "points": [
+      "How aeroplanes fly",
+      "The science behind wings and lift",
+      "Basic aviation science",
+      "Easy-to-understand explanations for young children"
+    ]
+  },
+  {
+    "id": "braincandytv",
+    "name": "Brain Candy TV",
+    "handle": "BrainCandyTV",
+    "channelId": "",
+    "url": "https://www.youtube.com/@BrainCandyTV",
+    "genre": "aviation",
+    "emoji": "🚁",
+    "type": "youtube",
+    "star": true,
+    "blurb": "Fun animations about aircraft parts and engines.",
+    "points": [
+      "How aeroplanes work",
+      "Different parts of an aircraft",
+      "Aircraft engines and basic mechanics",
+      "Fun educational animations"
+    ]
+  },
+  {
+    "id": "teded",
+    "name": "TED-Ed",
+    "handle": "TEDEd",
+    "channelId": "UCsooa4yRKGN_zEE8iknghZA",
+    "url": "https://www.youtube.com/@TEDEd",
+    "genre": "aviation",
+    "emoji": "🛩️",
+    "type": "youtube",
+    "star": true,
+    "blurb": "Beautiful animations about the science of flight.",
+    "points": [
+      "How aeroplanes actually fly",
+      "The four forces of flight: lift, weight, thrust and drag",
+      "Aviation science and engineering",
+      "Beautiful educational animations"
+    ]
+  },
+  {
+    "id": "animagraffs",
+    "name": "Animagraffs",
+    "handle": "animagraffs",
+    "channelId": "UCnZeeKO8qVdtkrA4-uKhtTw",
+    "url": "https://www.youtube.com/@animagraffs",
+    "genre": "aviation",
+    "emoji": "⚙️",
+    "type": "youtube",
+    "star": true,
+    "blurb": "3D animations that take aircraft and jet engines apart.",
+    "note": "Highly recommended for aircraft enthusiasts!",
+    "points": [
+      "How jet engines work",
+      "How a jet airliner works",
+      "3D animations showing aircraft components",
+      "How engines, turbines and compressors operate"
+    ]
+  },
+  {
+    "id": "veritasium",
+    "name": "Veritasium",
+    "handle": "veritasium",
+    "channelId": "UCHnyfMqiRRG1u-2MsSQLbXA",
+    "url": "https://www.youtube.com/@veritasium",
+    "genre": "aviation",
+    "emoji": "🔭",
+    "type": "youtube",
+    "star": false,
+    "blurb": "Deeper science behind jet engines and aviation engineering.",
+    "note": "More advanced. Best watched together with parents.",
+    "points": [
+      "Jet engine technology",
+      "Aviation engineering",
+      "The science behind aircraft engines",
+      "More advanced scientific explanations"
+    ]
+  },
+  {
+    "id": "mentourpilot",
+    "name": "Mentour Pilot",
+    "handle": "MentourPilot",
+    "channelId": "",
+    "url": "https://www.youtube.com/@MentourPilot",
+    "genre": "aviation",
+    "emoji": "👨‍✈️",
+    "type": "youtube",
+    "star": false,
+    "blurb": "A real airline pilot explains what pilots do.",
+    "note": "Some videos are quite advanced. Parents should choose age-appropriate ones.",
+    "points": [
+      "What pilots do",
+      "Inside the aircraft cockpit",
+      "Flight preparation and procedures",
+      "How pilots operate commercial aircraft"
+    ]
+  },
+  {
+    "id": "changiairport",
+    "name": "Changi Airport",
+    "handle": "changiairport",
+    "channelId": "UCxDOikJ7foLmAHPYA1cxR5Q",
+    "url": "https://www.youtube.com/@changiairport",
+    "genre": "airports",
+    "emoji": "🛫",
+    "type": "youtube",
+    "star": true,
+    "blurb": "Behind the scenes at Singapore's famous airport.",
+    "note": "Particularly interesting for children living in Singapore!",
+    "points": [
+      "How aircraft are prepared before departure",
+      "Baggage handling",
+      "Aircraft ground operations",
+      "Airport behind-the-scenes activities"
+    ]
+  },
+  {
+    "id": "heathrow",
+    "name": "Heathrow Airport",
+    "handle": "LHRHeathrow",
+    "channelId": "",
+    "url": "https://www.youtube.com/@LHRHeathrow",
+    "genre": "airports",
+    "emoji": "🛄",
+    "type": "youtube",
+    "star": false,
+    "blurb": "How a very large international airport runs every day.",
+    "points": [
+      "How an international airport operates",
+      "Baggage handling systems",
+      "Aircraft movements",
+      "Airport operations behind the scenes"
+    ]
+  },
+  {
+    "id": "natgeo",
+    "name": "National Geographic",
+    "handle": "NatGeo",
+    "channelId": "UCpVm7bg6pXKo1Pr6k5kxG9A",
+    "url": "https://www.youtube.com/@NatGeo",
+    "genre": "documentary",
+    "emoji": "🌍",
+    "type": "youtube",
+    "star": false,
+    "blurb": "Real documentaries about aviation and the world.",
+    "note": "Some videos are for older viewers. Parents should choose age-appropriate ones.",
+    "points": [
+      "Aviation documentaries",
+      "Aircraft technology",
+      "Airports and airline operations",
+      "Interesting facts about aviation around the world"
+    ]
+  },
+  {
+    "id": "dwdoc",
+    "name": "DW Documentary",
+    "handle": "DWDocumentary",
+    "channelId": "UCW39zufHfsuGgpLviKh297Q",
+    "url": "https://www.youtube.com/@DWDocumentary",
+    "genre": "documentary",
+    "emoji": "🎞️",
+    "type": "youtube",
+    "star": false,
+    "blurb": "Long documentaries about engineering, travel and the world.",
+    "note": "Best watched together with parents.",
+    "points": [
+      "Documentaries about science, planes and travel",
+      "Real footage from around the world",
+      "Good for curious older children with a parent"
+    ]
+  },
+  {
+    "id": "fdeng",
+    "name": "Free Documentary – Engineering",
+    "handle": "FD_Engineering",
+    "channelId": "",
+    "url": "https://www.youtube.com/@FD_Engineering",
+    "genre": "documentary",
+    "emoji": "🏗️",
+    "type": "youtube",
+    "star": false,
+    "blurb": "How big machines, trucks and factories are built.",
+    "points": [
+      "How big machines are made",
+      "Factory and engineering documentaries",
+      "Great for curious builders"
+    ]
+  },
+  {
+    "id": "natgeokids",
+    "name": "Nat Geo Kids",
+    "handle": "natgeokids",
+    "channelId": "UCXVCgDuD_QCkI7gTKU7-tpg",
+    "url": "https://www.youtube.com/@natgeokids",
+    "genre": "animals",
+    "emoji": "🐯",
+    "type": "youtube",
+    "star": false,
+    "blurb": "Wild animals, nature and fun facts for kids.",
+    "points": [
+      "Super strange animals",
+      "Underwater animal adventures",
+      "National parks and nature",
+      "Fun facts about the world"
+    ]
+  },
+  {
+    "id": "wildkratts",
+    "name": "Wild Kratts",
+    "handle": "WildKratts",
+    "channelId": "",
+    "url": "https://www.youtube.com/@WildKratts",
+    "genre": "animals",
+    "emoji": "🦁",
+    "type": "youtube",
+    "star": false,
+    "blurb": "Animal adventures with the Kratt brothers.",
+    "points": [
+      "Animal powers",
+      "Creature battles",
+      "Nature adventures"
+    ]
+  },
+  {
+    "id": "bigbang",
+    "name": "Big Bang Academy Kids",
+    "handle": "BigBangAcademyKids",
+    "channelId": "",
+    "url": "https://www.youtube.com/@BigBangAcademyKids",
+    "genre": "science",
+    "emoji": "🧪",
+    "type": "youtube",
+    "star": false,
+    "blurb": "Hands-on science experiments for kids.",
+    "points": [
+      "Easy science experiments",
+      "Fun science facts",
+      "STEM activities for kids"
+    ]
+  },
+  {
+    "id": "drpaulien",
+    "name": "Dr. Paulien Moyaert",
+    "handle": "dr.paulinemoyaert",
+    "channelId": "",
+    "url": "https://www.youtube.com/@dr.paulinemoyaert",
+    "genre": "science",
+    "emoji": "🫀",
+    "type": "youtube",
+    "star": false,
+    "blurb": "3D animations that show how the body works.",
+    "points": [
+      "How the digestive system works",
+      "3D animations of organs",
+      "Clear medical science"
+    ]
+  },
+  {
+    "id": "brainson",
+    "name": "Brains On! Podcast",
+    "handle": "",
+    "channelId": "",
+    "url": "https://www.brainson.org/",
+    "genre": "science",
+    "emoji": "🎙️",
+    "type": "external",
+    "star": false,
+    "blurb": "A science podcast for kids with big questions and funny answers.",
+    "points": [
+      "Science podcast for kids",
+      "Funny questions and big ideas",
+      "Listen and learn together"
+    ]
+  },
+  {
+    "id": "numberblocks",
+    "name": "Numberblocks",
+    "handle": "Numberblocks",
+    "channelId": "UCPlwvN0w4qFSP1FllALB92w",
+    "url": "https://www.youtube.com/@Numberblocks",
+    "genre": "maths",
+    "emoji": "🔢",
+    "type": "youtube",
+    "star": false,
+    "blurb": "Learn counting, adding and subtracting with little blocks.",
+    "points": [
+      "Counting and number sense",
+      "Adding and subtracting",
+      "Fun number songs and stories"
+    ]
+  },
+  {
+    "id": "oddsquad",
+    "name": "Odd Squad",
+    "handle": "OddSquadForever",
+    "channelId": "",
+    "url": "https://www.youtube.com/@OddSquadForever",
+    "genre": "maths",
+    "emoji": "🕵️",
+    "type": "youtube",
+    "star": false,
+    "blurb": "Maths mysteries with a funny team of kid agents.",
+    "points": [
+      "Maths mysteries",
+      "Problem solving",
+      "Comedy and adventure"
+    ]
+  },
+  {
+    "id": "artforkidshub",
+    "name": "Art for Kids Hub",
+    "handle": "artforkidshub",
+    "channelId": "",
+    "url": "https://www.youtube.com/@artforkidshub",
+    "genre": "art",
+    "emoji": "🎨",
+    "type": "youtube",
+    "star": false,
+    "blurb": "Step-by-step drawing lessons. Try drawing an aeroplane!",
+    "points": [
+      "Step-by-step drawing",
+      "Easy art for kids",
+      "Draw planes and vehicles"
+    ]
+  },
+  {
+    "id": "mistermaker",
+    "name": "Mister Maker",
+    "handle": "mistermaker",
+    "channelId": "UC3hGM2kxOs8vRYCcvfH6vuw",
+    "url": "https://www.youtube.com/@mistermaker",
+    "genre": "art",
+    "emoji": "✂️",
+    "type": "youtube",
+    "star": false,
+    "blurb": "Quick and fun crafts to make at home.",
+    "points": [
+      "Fun crafts",
+      "Creative makes",
+      "Simple art ideas"
+    ]
+  },
+  {
+    "id": "babble",
+    "name": "Babble Dabble Do",
+    "handle": "BabbleDabbleDo",
+    "channelId": "",
+    "url": "https://www.youtube.com/@BabbleDabbleDo",
+    "genre": "art",
+    "emoji": "🧶",
+    "type": "youtube",
+    "star": false,
+    "blurb": "Art and science projects you can make at home.",
+    "points": [
+      "Art meets science",
+      "Creative projects",
+      "Things to make at home"
+    ]
+  },
+  {
+    "id": "netflixjr",
+    "name": "Netflix Jr.",
+    "handle": "NetflixJr",
+    "channelId": "",
+    "url": "https://www.youtube.com/@NetflixJr",
+    "genre": "stories",
+    "emoji": "🌟",
+    "type": "youtube",
+    "star": false,
+    "blurb": "Shows and stories for young children.",
+    "points": [
+      "Ada Twist, Scientist",
+      "Storytime and songs",
+      "Fun shows for kids"
+    ]
+  },
+  {
+    "id": "englishtv",
+    "name": "Learn English With TV Series",
+    "handle": "LearnEnglishWithTVSeries",
+    "channelId": "",
+    "url": "https://www.youtube.com/@LearnEnglishWithTVSeries",
+    "genre": "english",
+    "emoji": "📖",
+    "type": "youtube",
+    "star": false,
+    "blurb": "Learn new English words and phrases with video clips.",
+    "note": "Parents should pick clips that are suitable for young children.",
+    "points": [
+      "Learn English with clips",
+      "Listening practice",
+      "New words and phrases"
+    ]
+  }
+]
