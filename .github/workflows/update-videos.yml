@@ -34,7 +34,16 @@ jobs:
           git add data/videos.json data/channels.json
           if git diff --cached --quiet; then
             echo "No changes to commit."
-          else
-            git commit -m "chore: add new videos from YouTube channels"
-            git push
+            exit 0
           fi
+          git commit -m "chore: add new videos from YouTube channels"
+          for attempt in 1 2 3 4; do
+            git pull --rebase --autostash origin main
+            if git push origin HEAD:main; then
+              echo "Pushed new videos."
+              exit 0
+            fi
+            sleep 8
+          done
+          echo "Could not push after 4 tries." >&2
+          exit 1
