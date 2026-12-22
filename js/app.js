@@ -69,8 +69,6 @@
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && modal) closeModal();
     });
-    document.addEventListener('fullscreenchange', syncPortalFullscreen);
-    document.addEventListener('webkitfullscreenchange', syncPortalFullscreen);
     window.Guard.onScreenChange(onGuardScreen);
     window.Guard.start();
     route();
@@ -93,10 +91,6 @@
         return { category: c.genre, site: 'youtube', channel: c.name, portal: false };
       }
     }
-    if (page === 'portal') {
-      const p = D.PORTALS.find(x => x.id === param);
-      if (p) return { category: p.category, site: p.id, channel: null, portal: !!p.bypass };
-    }
     if (page === 'quiz') return { category: 'quiz', site: 'browse', channel: null, portal: false };
     return BROWSE_CTX;
   }
@@ -114,7 +108,6 @@
   }
 
   function route() {
-    exitFullscreen();
     closeModal(true);
     clearStatsTimer();
     const { page, param } = parseHash();
@@ -127,7 +120,7 @@
     else if (page === 'channel') renderChannel(param);
     else if (page === 'quiz') window.Quiz.mount(viewEl);
     else if (page === 'portals') renderPortals();
-    else if (page === 'portal') renderPortal(param);
+    else if (page === 'portal') renderPortals();
     else if (page === 'stats') renderStats();
     else renderHome();
   }
@@ -318,7 +311,6 @@
   function onGuardScreen(state) {
     blocked = state !== 'active';
     if (blocked) {
-      exitFullscreen();
       closeModal(true);
       window.Guard.setContext(currentContext());
       viewEl.querySelectorAll('iframe').forEach(f => {
@@ -416,7 +408,7 @@
       '<section class="section">' +
         '<div class="portal-strip">' +
           '<div><h2>🏫 School portals &amp; music</h2>' +
-            '<p class="muted">KooBits, myON, eZhishi and SLS do not use your time. Everything is in one place.</p></div>' +
+            '<p class="muted">KooBits, myON, eZhishi, SLS and Spotify open in a new tab. The timer pauses while you use them.</p></div>' +
           '<a class="btn primary" href="#/portals">Open school pages</a>' +
         '</div>' +
       '</section>';
@@ -588,106 +580,37 @@
       '<div class="page-head">' +
         '<p class="eyebrow">School &amp; music</p>' +
         '<h1>Open your school pages</h1>' +
-        '<p>Log in safely, inside Aero Academy.</p>' +
+        '<p>Each page opens in a new tab. The timer here pauses while you use it.</p>' +
       '</div>' +
       '<div class="notice">' +
         '<strong>How time works on these pages</strong>' +
         '<ul>' +
-          '<li><b>KooBits, myON, eZhishi and SLS</b> do not count toward the time limit. The 10-minute break and the time-up lock skip these 4 portals.</li>' +
-          '<li><b>Spotify</b> counts toward the time limit, like the rest of the site.</li>' +
-          '<li>Portal time is still recorded in the <a href="#/stats">stats</a> ("not counted" for the 4 school portals).</li>' +
-          '<li><b>Downtime</b> (11:00 pm – 8:00 am, Singapore time) closes everything, including these pages.</li>' +
+          '<li>Tap a card to open the page in a <b>new tab</b>.</li>' +
+          '<li>The Aero Academy timer <b>pauses</b> while the new tab is in front. Time on these pages does not count toward the time limit.</li>' +
+          '<li>Rest breaks, the time-up lock and downtime still work on Aero Academy itself.</li>' +
+          '<li>Time in the new tab is not added to the <a href="#/stats">stats</a>.</li>' +
         '</ul>' +
       '</div>' +
       '<div class="portal-grid">' + D.PORTALS.map(p => '' +
-        '<a class="portal-card" href="#/portal/' + esc(p.id) + '">' +
+        '<a class="portal-card" href="' + esc(p.url) + '" target="_blank" rel="noopener" data-portal-name="' + esc(p.name) + '">' +
           '<span class="portal-emoji" aria-hidden="true">' + p.emoji + '</span>' +
           '<div>' +
             '<h3>' + esc(p.name) + '</h3>' +
             '<p>' + esc(p.desc) + '</p>' +
             '<div class="portal-badges">' +
-              (p.bypass ? '<span class="badge ok">No time limit</span>' : '<span class="badge warn">Counts as time</span>') +
-              (p.bypass ? '<span class="badge">Recorded in stats</span>' : '') +
+              '<span class="badge ok">Timer pauses</span>' +
+              '<span class="badge">New tab</span>' +
             '</div>' +
-            '<span class="link">Open page →</span>' +
+            '<span class="link">Open in a new tab ↗</span>' +
           '</div>' +
         '</a>').join('') +
       '</div>';
-  }
 
-  /* ---------- Full screen for embedded websites ---------- */
-
-  function fullscreenEl() {
-    return document.fullscreenElement || document.webkitFullscreenElement || null;
-  }
-
-  function exitFullscreen() {
-    if (!fullscreenEl()) return;
-    const ex = document.exitFullscreen || document.webkitExitFullscreen;
-    if (!ex) return;
-    try {
-      const r = ex.call(document);
-      if (r && r.catch) r.catch(() => {});
-    } catch (e) { /* ignore */ }
-  }
-
-  function syncPortalFullscreen() {
-    const wrap = viewEl.querySelector('.portal-frame-wrap');
-    const btn = viewEl.querySelector('#portal-fs-btn');
-    if (!btn || !wrap) return;
-    const on = fullscreenEl() === wrap;
-    btn.textContent = on ? '✕ Exit full screen' : '⛶ Full screen';
-    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-  }
-
-  function renderPortal(id) {
-    const p = D.PORTALS.find(x => x.id === id);
-    if (!p) { notFound('That page is not in the list.'); return; }
-
-    viewEl.innerHTML = '' +
-      '<a class="back-link" href="#/portals">← School &amp; music</a>' +
-      '<div class="portal-bar">' +
-        '<div class="portal-title">' +
-          '<span class="portal-emoji" aria-hidden="true">' + p.emoji + '</span>' +
-          '<div><h1>' + esc(p.name) + '</h1><p class="muted small">' + esc(p.tip) + '</p></div>' +
-        '</div>' +
-        '<div class="portal-actions">' +
-          (p.bypass
-            ? '<span class="badge ok">Timer paused · not counted</span>'
-            : '<span class="badge warn">Counts toward the time limit</span>') +
-          '<button class="btn ghost" type="button" id="portal-fs-btn" aria-pressed="false">⛶ Full screen</button>' +
-          '<a class="btn primary" href="' + esc(p.url) + '" target="_blank" rel="noopener">Open in new tab ↗</a>' +
-        '</div>' +
-      '</div>' +
-      '<div class="portal-frame-wrap">' +
-        '<div class="portal-fs-bar">' +
-          '<span class="portal-fs-name">' + p.emoji + ' ' + esc(p.name) + '</span>' +
-          (p.bypass ? '<span class="badge ok">Not counted</span>' : '<span class="badge warn">Counts as time</span>') +
-          '<button class="btn ghost btn-sm" type="button" data-portal-fs-exit>Exit full screen ✕</button>' +
-        '</div>' +
-        '<div class="portal-hint">Page not showing? Some school sites do not allow themselves to be shown inside another page. Tap <b>Open in new tab</b> to use it there.</div>' +
-        '<iframe class="portal-frame" src="' + esc(p.url) + '" title="' + esc(p.name) + '"' +
-          ' referrerpolicy="no-referrer-when-downgrade" allowfullscreen' +
-          ' allow="fullscreen; clipboard-read; clipboard-write"></iframe>' +
-      '</div>';
-
-    const wrap = viewEl.querySelector('.portal-frame-wrap');
-    const fsBtn = viewEl.querySelector('#portal-fs-btn');
-    const exitBtn = viewEl.querySelector('[data-portal-fs-exit]');
-
-    const toggleFs = () => {
-      if (!wrap) return;
-      if (fullscreenEl() === wrap) { exitFullscreen(); return; }
-      const req = wrap.requestFullscreen || wrap.webkitRequestFullscreen;
-      if (!req) return;
-      try {
-        const r = req.call(wrap);
-        if (r && r.catch) r.catch(() => {});
-      } catch (e) { /* ignore */ }
-    };
-    if (fsBtn) fsBtn.addEventListener('click', toggleFs);
-    if (exitBtn) exitBtn.addEventListener('click', exitFullscreen);
-    syncPortalFullscreen();
+    viewEl.querySelectorAll('.portal-card').forEach(a => {
+      a.addEventListener('click', () => {
+        window.Guard.pauseFor(a.getAttribute('data-portal-name') || 'portal');
+      });
+    });
   }
 
   /* ---------- Stats ---------- */

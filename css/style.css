@@ -694,17 +694,3 @@ p { margin: 0 0 .8em; }
     max-height: 260px; border-left: 0; border-top: 1px solid var(--line); border-radius: 0 0 22px 22px;
   }
 }
-
-/* ---------- Full screen for embedded websites ---------- */
-.portal-fs-bar { display: none; }
-.portal-frame-wrap:fullscreen {
-  display: flex; flex-direction: column; width: 100vw; height: 100vh;
-  border: 0; border-radius: 0; background: #fff;
-}
-.portal-frame-wrap:fullscreen .portal-fs-bar {
-  display: flex; align-items: center; gap: 10px; flex: none;
-  padding: 8px 14px; background: var(--navy); color: #fff;
-}
-.portal-frame-wrap:fullscreen .portal-fs-name { font-weight: 800; margin-right: auto; }
-.portal-frame-wrap:fullscreen .portal-hint { display: none; }
-.portal-frame-wrap:fullscreen .portal-frame { flex: 1 1 auto; height: auto; min-height: 0; }

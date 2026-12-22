@@ -145,6 +145,9 @@
     const siteRows = rowsFrom(today.bySite, k => (D.siteName ? D.siteName(k) : k));
     const channelRows = rowsFrom(today.byChannel);
 
+    const lim = (window.Guard && window.Guard.getLimit) ? window.Guard.getLimit() : null;
+    const leftTxt = lim ? (lim.unlimited ? 'Rest of the day' : fmtDur(Math.max(0, lim.lockEnd - lim.used))) : '—';
+
     const weekRange = w.any ? 'Last 7 days: ' + fmtDur(w.total) + ' in total (' + fmtDur(avg7) + ' per day)' : 'No use in the last 7 days.';
     const monthRange = m.any ? 'Last 30 days: ' + fmtDur(m.total) + ' in total (' + fmtDur(avg30) + ' per day)' : 'No use in the last 30 days.';
 
@@ -157,14 +160,14 @@
             '<span class="tc-sub">Counts toward the time limit</span>' +
           '</div>' +
           '<div class="today-card">' +
-            '<span class="tc-label">Learning portals today</span>' +
-            '<strong class="tc-value">' + fmtDur(today.portal) + '</strong>' +
-            '<span class="tc-sub">KooBits, myON, eZhishi, SLS · not counted</span>' +
+            '<span class="tc-label">Time left today</span>' +
+            '<strong class="tc-value">' + esc(leftTxt) + '</strong>' +
+            '<span class="tc-sub">Before the time-up lock · quiz answers add 2 min each</span>' +
           '</div>' +
           '<div class="today-card">' +
             '<span class="tc-label">All activity today</span>' +
             '<strong class="tc-value">' + fmtDur(today.all) + '</strong>' +
-            '<span class="tc-sub">Site time + learning portals</span>' +
+            '<span class="tc-sub">Counted time on Aero Academy</span>' +
           '</div>' +
         '</div>' +
 
@@ -189,7 +192,7 @@
         '<div class="stat-section"><h3>By category</h3>' + tableHtml(catRows, 'No category time yet today.') + '</div>' +
         '<div class="stat-section"><h3>By website</h3>' + tableHtml(siteRows, 'No website time yet today.') + '</div>' +
         '<div class="stat-section"><h3>By channel</h3>' + tableHtml(channelRows, 'No channel time yet today.') + '</div>' +
-        '<p class="stats-note">Times use Singapore time and reset at midnight. Rest breaks and the 4 school portals do not count toward the limit. Portal time still appears in these stats. The 7-day and 30-day averages compare today with the daily average of earlier days.</p>' +
+        '<p class="stats-note">Times use Singapore time and reset at midnight. Rest breaks do not count toward the limit. KooBits, myON, eZhishi, SLS and Spotify open in a new tab and are not timed, so that time is not in these stats. The 7-day and 30-day averages compare today with the daily average of earlier days.</p>' +
       '</div>';
   }
 

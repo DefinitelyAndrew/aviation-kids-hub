@@ -39,27 +39,27 @@
   const PORTALS = [
     {
       id: 'koobits', name: 'KooBits', emoji: '🧮', url: 'https://www.koobits.com/',
-      desc: 'Fun maths practice for primary school.', bypass: true, category: 'portals',
+      desc: 'Fun maths practice for primary school.', category: 'portals',
       tip: 'Log in with your school account.'
     },
     {
       id: 'myon', name: 'myON', emoji: '📚', url: 'https://www.myon.com/',
-      desc: 'Read digital books from the myON library.', bypass: true, category: 'portals',
+      desc: 'Read digital books from the myON library.', category: 'portals',
       tip: 'Log in with your school account.'
     },
     {
       id: 'ezhishi', name: 'eZhishi', emoji: '🈶', url: 'https://www.ezhishi.com/',
-      desc: 'Chinese language practice and reading.', bypass: true, category: 'portals',
+      desc: 'Chinese language practice and reading.', category: 'portals',
       tip: 'Log in with your school account.'
     },
     {
       id: 'sls', name: 'SLS – Student Learning Space', emoji: '🏫', url: 'https://vle.learning.moe.edu.sg/',
-      desc: 'Singapore MOE Student Learning Space.', bypass: true, category: 'portals',
+      desc: 'Singapore MOE Student Learning Space.', category: 'portals',
       tip: 'Log in with your MIMS or SLS username.'
     },
     {
       id: 'spotify', name: 'Spotify', emoji: '🎧', url: 'https://open.spotify.com/',
-      desc: 'Music and stories. This one counts toward the time limit.', bypass: false, category: 'music',
+      desc: 'Music and stories.', category: 'music',
       tip: 'Ask a parent before you log in.'
     }
   ];

@@ -9,14 +9,14 @@ Live site: https://definitelyandrew.github.io/aviation-kids-hub/
 - **Videos** — YouTube videos and playlists, opened as embeds, grouped and sorted by genre. When a playlist plays, a side list shows every video in the playlist; tap any video in the list to play it.
 - **Channels** — recommended aviation, airport, documentary, animal, science, maths, art, story and English channels, sorted by genre. Each channel page has its own videos.
 - **New uploads** — a GitHub Action checks the channels' YouTube feeds every 3 hours. New videos are added to `data/videos.json` and appear on the site automatically as embeds.
-- **School & Music** — KooBits, myON, eZhishi, SLS and Spotify pages inside the site. Each embedded page has a **⛶ Full screen** button. In full screen a small top bar has the site name, the time badge and an **Exit full screen** button. Esc also exits. Full screen closes by itself if a break, lock, downtime or page change starts.
+- **School & Music** — KooBits, myON, eZhishi, SLS and Spotify pages. Tapping a card opens the page in a new tab. The timer on Aero Academy pauses while the new tab is in front, so that time does not count.
 - **Time rules** (all times use Singapore time):
   - **Downtime**: the site is closed from 11:00 pm to 8:00 am. A downtime page shows the full time dashboard.
   - **Break**: after 1 hour of counted use, everything blocks for 10 minutes. It opens again by itself. The break does not count as use.
   - **Time up (1 h 30 m counted)**: the site locks and asks for the parent password. A wrong password keeps it locked. After the correct password, the parent picks 30 minutes, 1 hour, rest of the day, or a custom number of minutes. The total used today is shown.
-- **Portals**: only KooBits, myON, eZhishi and SLS bypass the break and the time-up lock. Their time is not counted in the limit, but it is shown in the stats. Spotify counts like normal use. Downtime closes everything, including portals.
+- **Portals**: KooBits, myON, eZhishi, SLS and Spotify open in a new tab. The Aero Academy timer shows "Timer paused" while that tab is open and starts again when you come back to Aero Academy. Time in the new tab is not counted in the limit and is not added to the stats. Rest breaks, the time-up lock and downtime apply to Aero Academy itself; time in other tabs or apps is not tracked.
 - **Quiz**: interactive multiple-choice quiz on the First World War, the Second World War and aeroplanes, with topics (Mixed, First World War, Second World War, Aeroplanes). Each round has 5 questions. Every correct answer adds **2 minutes** to today's time limit. New questions come from **Groq AI** (`openai/gpt-oss-20b`) every time a round starts, when a parent adds a free Groq API key in **AI settings** on the Quiz page. The key is kept in this browser (`localStorage`) only, never in the website files. Without a key, or when Groq is busy, questions come from a built-in bank of 27 questions.
-- **Stats**: today's used time, learning-portal time, all activity, and comparisons with yesterday, last week (7-day daily average) and last month (30-day daily average). Breakdowns are sorted by category, by website and by channel.
+- **Stats**: today's used time, time left before the lock, all activity, and comparisons with yesterday, last week (7-day daily average) and last month (30-day daily average). Breakdowns are sorted by category, by website and by channel.
 
 ## Files
 
@@ -41,7 +41,6 @@ Live site: https://definitelyandrew.github.io/aviation-kids-hub/
 
 - Time and stats are stored in the browser (`localStorage`) on each device. They are not shared between devices or browsers.
 - The parent password is checked in the browser against a hash, so it is not written in plain text in the files.
-- School portals may refuse to show inside another page. Each portal page has an **Open in new tab** button for that case.
 - To add or change channels, edit `data/channels.json` (genre, name, handle, points). The updater fills in a missing `channelId` from the handle.
 - To check for new videos by hand: GitHub → Actions → **Update YouTube videos** → Run workflow.
 - To turn on AI quiz questions: open the Quiz page, press **⚙️ AI settings**, and paste a free Groq API key from https://console.groq.com/keys. Do this once on each device you use.

@@ -14,6 +14,7 @@
   const PW_FNV = 'bb6f1c37';
 
   let ctx = null;
+  let portalPause = null;    // name of a page opened in a new tab: timer stays paused
   let listeners = [];
   let screen = '';
   let lastTick = Date.now();
@@ -91,7 +92,9 @@
     const sg = window.StatsUI.partsOf(new Date());
     if (clockEl) clockEl.textContent = pad(sg.h) + ':' + pad(sg.m) + ' SGT';
     if (usedEl) {
-      if (ctx && ctx.portal) {
+      if (portalPause) {
+        usedEl.textContent = 'Timer paused · ' + portalPause;
+      } else if (ctx && ctx.portal) {
         usedEl.textContent = 'Portal time · timer paused';
       } else {
         usedEl.textContent = 'Today: ' + window.StatsUI.fmtDur(st.used);
@@ -102,7 +105,7 @@
       const pct = Math.max(0, Math.min(100, (st.used / cap) * 100));
       barEl.style.width = pct.toFixed(1) + '%';
       const wrap = barEl.parentElement;
-      if (wrap) wrap.classList.toggle('portal', !!(ctx && ctx.portal));
+      if (wrap) wrap.classList.toggle('portal', !!(ctx && ctx.portal) || !!portalPause);
     }
   }
 
@@ -132,7 +135,7 @@
       }
     }
 
-    if (next === 'active' && ctx && document.visibilityState === 'visible') {
+    if (next === 'active' && ctx && document.visibilityState === 'visible' && !portalPause) {
       const dt = Math.min(Math.max(now - lastTick, 0), 1500);
       if (dt > 0) addTime(ctx, dt, sg.key, st);
     }
@@ -351,7 +354,13 @@
     root = document.getElementById('guard-root');
     appEl = document.getElementById('app');
     lastTick = Date.now();
-    document.addEventListener('visibilitychange', () => { lastTick = Date.now(); });
+    document.addEventListener('visibilitychange', () => {
+      lastTick = Date.now();
+      if (document.visibilityState === 'visible') portalPause = null;
+    });
+    const resume = () => { if (portalPause) { portalPause = null; lastTick = Date.now(); } };
+    document.addEventListener('pointerdown', resume, true);
+    document.addEventListener('keydown', resume, true);
     window.addEventListener('storage', () => { lastTick = Date.now(); });
     loop();
     setInterval(loop, 1000);
@@ -361,6 +370,13 @@
     const sg = window.StatsUI.partsOf(new Date());
     const st = loadState(sg.key);
     return { used: st.used, lockEnd: st.lockEnd, unlimited: st.lockEnd >= DAY_END / 2 };
+  }
+
+  /* Pauses the timer while a school page or Spotify is open in another tab. */
+  function pauseFor(name) {
+    portalPause = name || 'portal';
+    lastTick = Date.now();
+    loop();
   }
 
   /* Adds extra minutes to today's time limit (used by the quiz: +2 minutes per correct answer). */
@@ -380,6 +396,7 @@
     setContext(c) { ctx = c; },
     onScreenChange(fn) { listeners.push(fn); },
     getScreen() { return screen; },
+    pauseFor,
     getLimit,
     addBonus
   };
