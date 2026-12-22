@@ -29,8 +29,9 @@ async function fetchText(url, tries = 3) {
       if (res.ok) return await res.text();
       lastErr = new Error('HTTP ' + res.status);
       if (res.status === 404) break;
+      if (res.status === 429 || res.status === 503) await sleep(5000 * (i + 1));
     } catch (e) { lastErr = e; }
-    await sleep(1200 * (i + 1));
+    if (i < tries - 1) await sleep(1500 * (i + 1));
   }
   throw lastErr || new Error('fetch failed');
 }
@@ -83,7 +84,7 @@ async function resolveChannelId(handle) {
 }
 
 async function fetchFeed(channelId) {
-  const xml = await fetchText('https://www.youtube.com/feeds/videos.xml?channel_id=' + encodeURIComponent(channelId));
+  const xml = await fetchText('https://www.youtube.com/feeds/videos.xml?channel_id=' + encodeURIComponent(channelId), 4);
   const titleMatch = xml.match(/<feed[^>]*>[\s\S]*?<title>([\s\S]*?)<\/title>/);
   const entries = [];
   const re = /<entry>([\s\S]*?)<\/entry>/g;
@@ -143,13 +144,14 @@ async function main() {
     if (!match && ch.handle) {
       const resolved = await resolveChannelId(ch.handle);
       if (resolved) {
-        match = await tryId(resolved);
-        if (match && ch.channelId !== resolved) {
+        /* The channel page canonical link is reliable, so keep the ID even if the feed is busy. */
+        if (ch.channelId !== resolved) {
           ch.channelId = resolved;
           channelsChanged = true;
           resolvedCount++;
           console.log(`  resolved ${ch.name} -> ${resolved}`);
         }
+        match = await tryId(resolved);
       } else {
         console.log(`  could not resolve @${ch.handle} for ${ch.name}`);
       }
@@ -177,7 +179,7 @@ async function main() {
       });
     }
     console.log(`${ch.name}: ${fresh.length} latest videos`);
-    await sleep(700);
+    await sleep(1800);
   }
 
   /* Merge: new feed items first, then older stored feed items (keep order by published date). */
