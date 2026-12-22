@@ -6,7 +6,7 @@ Live site: https://definitelyandrew.github.io/aviation-kids-hub/
 
 ## What is inside
 
-- **Videos** — YouTube videos and playlists, opened as embeds, grouped and sorted by genre.
+- **Videos** — YouTube videos and playlists, opened as embeds, grouped and sorted by genre. When a playlist plays, a side list shows every video in the playlist; tap any video in the list to play it.
 - **Channels** — recommended aviation, airport, documentary, animal, science, maths, art, story and English channels, sorted by genre. Each channel page has its own videos.
 - **New uploads** — a GitHub Action checks the channels' YouTube feeds every 3 hours. New videos are added to `data/videos.json` and appear on the site automatically as embeds.
 - **School & Music** — KooBits, myON, eZhishi, SLS and Spotify pages inside the site.
@@ -32,7 +32,9 @@ Live site: https://definitelyandrew.github.io/aviation-kids-hub/
 | `data/channels.json` | Channels with genre, handle and YouTube channel ID |
 | `data/curated.json` | Hand-picked videos and playlists |
 | `data/videos.json` | Auto-updated newest uploads from the channels |
+| `data/playlists.json` | Every video in each playlist, for the playlist side list |
 | `scripts/update-videos.mjs` | Finds new uploads using YouTube RSS feeds |
+| `scripts/update-playlists.mjs` | Reads the videos in each playlist and saves `data/playlists.json` |
 | `.github/workflows/update-videos.yml` | Runs the script every 3 hours and commits new videos |
 
 ## Notes

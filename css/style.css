@@ -638,3 +638,59 @@ p { margin: 0 0 .8em; }
   .quiz-stats-row { grid-template-columns: 1fr; }
   .quiz-progress-text { margin-left: 0; }
 }
+
+/* ---------- Playlist side panel ---------- */
+.modal-card.playlist-modal {
+  width: min(1180px, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  overflow: hidden;
+  padding: 0;
+}
+.playlist-modal .player-col { min-width: 0; display: flex; flex-direction: column; }
+.playlist-side {
+  display: flex; flex-direction: column; min-height: 0; max-height: 92vh;
+  background: #f6faff; border-left: 1px solid var(--line);
+}
+.playlist-side-head {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 14px 14px 10px; border-bottom: 1px solid var(--line); flex: none;
+}
+.playlist-side-head .eyebrow { margin: 0; }
+.playlist-side-head strong { font-size: .98rem; line-height: 1.3; }
+.playlist-items {
+  list-style: none; margin: 0; padding: 8px; overflow-y: auto; flex: 1 1 auto;
+  display: flex; flex-direction: column; gap: 4px; min-height: 0;
+}
+.playlist-empty { padding: 14px; font-size: .86rem; color: var(--muted); margin: 0; }
+.pl-item {
+  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+  border: 1px solid transparent; background: transparent; padding: 6px;
+  border-radius: 12px; cursor: pointer; color: var(--ink); font: inherit;
+}
+.pl-item:hover { background: #e9f3ff; }
+.pl-item.playing { background: #dfeeff; border-color: #b9d7ff; }
+.pl-num {
+  flex: none; width: 22px; text-align: center; font-size: .78rem;
+  font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.pl-item.playing .pl-num { color: var(--sky-dark); }
+.pl-thumb {
+  flex: none; width: 76px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden;
+  background: linear-gradient(135deg, #1b3a6b, #2f80ed);
+}
+.pl-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.pl-text { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.pl-title {
+  font-size: .82rem; font-weight: 700; line-height: 1.25;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.pl-item.playing .pl-title { font-weight: 800; }
+.pl-sub { font-size: .72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@media (max-width: 860px) {
+  .modal-card.playlist-modal { grid-template-columns: 1fr; overflow-y: auto; }
+  .playlist-side {
+    max-height: 260px; border-left: 0; border-top: 1px solid var(--line); border-radius: 0 0 22px 22px;
+  }
+}

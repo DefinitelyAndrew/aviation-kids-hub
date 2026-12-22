@@ -10,6 +10,8 @@
   let curated = [];
   let feed = [];              // auto-updated newest uploads from data/videos.json
   let feedUpdatedAt = null;
+  let playlistsMap = {};       // playlist id -> { id, title, items[] } from data/playlists.json
+  let playerMode = null;       // state of an open playlist player
   const chById = new Map();
   let modal = null;
   let blocked = false;
@@ -52,6 +54,13 @@
         feedUpdatedAt = fJson.updatedAt || null;
       }
     } catch (e) { feed = []; }
+    try {
+      const pRes = await fetch('data/playlists.json?t=' + Date.now());
+      if (pRes.ok) {
+        const pJson = await pRes.json();
+        playlistsMap = (pJson && pJson.playlists && typeof pJson.playlists === 'object') ? pJson.playlists : {};
+      }
+    } catch (e) { playlistsMap = {}; }
 
     channels.forEach(c => chById.set(c.id, c));
     feed = feed.map(v => Object.assign({ type: 'video' }, v));
@@ -160,46 +169,145 @@
     });
   }
 
+  function playlistItemHtml(it, i, playing) {
+    const sub = [it.channel, it.length].filter(Boolean).map(esc).join(' · ');
+    return '' +
+      '<li>' +
+        '<button type="button" class="pl-item' + (playing ? ' playing' : '') + '" data-index="' + i + '" title="' + esc(it.title) + '">' +
+          '<span class="pl-num" aria-hidden="true">' + (playing ? '▶' : (i + 1)) + '</span>' +
+          '<span class="pl-thumb"><img loading="lazy" src="https://i.ytimg.com/vi/' + encodeURIComponent(it.id) + '/mqdefault.jpg" alt="" onerror="this.style.visibility=\'hidden\'"></span>' +
+          '<span class="pl-text"><span class="pl-title">' + esc(it.title) + '</span>' +
+          (sub ? '<span class="pl-sub">' + sub + '</span>' : '') + '</span>' +
+        '</button>' +
+      '</li>';
+  }
+
+  function playlistEmbedUrl(videoId, listId) {
+    return 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(videoId) +
+      '?list=' + encodeURIComponent(listId) + '&rel=0&modestbranding=1&playsinline=1';
+  }
+
+  function playPlaylistItem(i) {
+    if (!modal || !playerMode || playerMode.type !== 'playlist') return;
+    const it = playerMode.items[i];
+    if (!it) return;
+    playerMode.current = i;
+
+    const frame = modal.querySelector('#pm-frame');
+    if (frame) frame.src = playlistEmbedUrl(it.id, playerMode.playlistId);
+
+    const title = modal.querySelector('#pm-title');
+    if (title) title.textContent = it.title;
+    const sub = modal.querySelector('#pm-sub');
+    const genre = D.genreById(playerMode.genre);
+    if (sub) sub.textContent = (it.channel || playerMode.channel || '') + (playerMode.genre ? ' · ' + genre.name : '');
+    const link = modal.querySelector('#pm-link');
+    if (link) link.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(it.id) + '&list=' + encodeURIComponent(playerMode.playlistId);
+
+    modal.querySelectorAll('.pl-item').forEach((b, n) => {
+      const on = n === i;
+      b.classList.toggle('playing', on);
+      if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+      const num = b.querySelector('.pl-num');
+      if (num) num.textContent = on ? '▶' : String(n + 1);
+    });
+    const active = modal.querySelector('.pl-item.playing');
+    if (active && active.scrollIntoView) active.scrollIntoView({ block: 'nearest' });
+
+    window.Guard.setContext({ category: playerMode.genre || 'browse', site: 'youtube', channel: it.channel || playerMode.channel || null, portal: false });
+  }
+
   function openPlayer(v) {
     closeModal(true);
-    const src = v.type === 'playlist'
-      ? 'https://www.youtube-nocookie.com/embed/videoseries?list=' + encodeURIComponent(v.id) + '&rel=0&modestbranding=1'
-      : 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.id) + '?rel=0&modestbranding=1&playsinline=1';
     const genre = D.genreById(v.genre);
-    const ytUrl = v.type === 'playlist'
-      ? 'https://www.youtube.com/playlist?list=' + encodeURIComponent(v.id)
-      : 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id);
+    const isPlaylist = v.type === 'playlist';
+    const pl = isPlaylist ? playlistsMap[v.id] : null;
+    const items = (pl && Array.isArray(pl.items)) ? pl.items.filter(it => it && it.id) : [];
+    const subText = (v.channel || '') + (v.genre ? ' · ' + genre.name : '');
 
     const el = document.createElement('div');
     el.className = 'modal-backdrop';
     el.id = 'player-modal';
-    el.innerHTML = '' +
-      '<div class="modal-card" role="dialog" aria-modal="true" aria-label="' + esc(v.title) + '">' +
-        '<div class="modal-head">' +
-          '<div class="modal-title"><strong>' + esc(v.title) + '</strong>' +
-            '<span class="muted small">' + esc(v.channel || '') + (v.genre ? ' · ' + esc(genre.name) : '') + '</span></div>' +
-          '<button class="icon-btn" type="button" data-close aria-label="Close player">✕</button>' +
-        '</div>' +
-        '<div class="ratio"><iframe src="' + src + '" title="' + esc(v.title) + '"' +
-          ' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"' +
-          ' referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>' +
-        '<div class="modal-foot">' +
-          '<a href="' + ytUrl + '" target="_blank" rel="noopener">Open on YouTube ↗</a>' +
-          '<span class="muted small">Watching inside Aero Academy counts toward your time.</span>' +
-        '</div>' +
-      '</div>';
+
+    if (isPlaylist) {
+      const first = items[0] || null;
+      const src = first
+        ? playlistEmbedUrl(first.id, v.id)
+        : 'https://www.youtube-nocookie.com/embed/videoseries?list=' + encodeURIComponent(v.id) + '&rel=0&modestbranding=1';
+      const ytUrl = first
+        ? 'https://www.youtube.com/watch?v=' + encodeURIComponent(first.id) + '&list=' + encodeURIComponent(v.id)
+        : 'https://www.youtube.com/playlist?list=' + encodeURIComponent(v.id);
+      const headTitle = first ? first.title : v.title;
+      const headSub = first ? ((first.channel || v.channel || '') + (v.genre ? ' · ' + genre.name : '')) : subText;
+
+      const listHtml = items.length
+        ? '<ol class="playlist-items" id="pl-items">' + items.map((it, i) => playlistItemHtml(it, i, i === 0)).join('') + '</ol>'
+        : '<p class="playlist-empty">The video list is not ready yet. <a href="https://www.youtube.com/playlist?list=' + encodeURIComponent(v.id) + '" target="_blank" rel="noopener">Open the playlist on YouTube ↗</a></p>';
+
+      el.innerHTML = '' +
+        '<div class="modal-card playlist-modal" role="dialog" aria-modal="true" aria-label="' + esc(v.title) + '">' +
+          '<div class="player-col">' +
+            '<div class="modal-head">' +
+              '<div class="modal-title"><strong id="pm-title">' + esc(headTitle) + '</strong>' +
+                '<span class="muted small" id="pm-sub">' + esc(headSub) + '</span></div>' +
+              '<button class="icon-btn" type="button" data-close aria-label="Close player">✕</button>' +
+            '</div>' +
+            '<div class="ratio"><iframe id="pm-frame" src="' + src + '" title="' + esc(headTitle) + '"' +
+              ' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"' +
+              ' referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>' +
+            '<div class="modal-foot">' +
+              '<a id="pm-link" href="' + ytUrl + '" target="_blank" rel="noopener">Open on YouTube ↗</a>' +
+              '<span class="muted small">Watching inside Aero Academy counts toward your time.</span>' +
+            '</div>' +
+          '</div>' +
+          '<aside class="playlist-side" aria-label="Videos in this playlist">' +
+            '<div class="playlist-side-head">' +
+              '<p class="eyebrow">Playlist</p>' +
+              '<strong>' + esc((pl && pl.title) || v.title) + '</strong>' +
+              '<span class="muted small">' + (items.length ? items.length + ' videos · tap one to play it' : 'Video list') + '</span>' +
+            '</div>' +
+            listHtml +
+          '</aside>' +
+        '</div>';
+      playerMode = { type: 'playlist', playlistId: v.id, items: items, current: 0, channel: v.channel || '', genre: v.genre || 'browse', title: v.title };
+    } else {
+      const src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.id) + '?rel=0&modestbranding=1&playsinline=1';
+      const ytUrl = 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id);
+      el.innerHTML = '' +
+        '<div class="modal-card" role="dialog" aria-modal="true" aria-label="' + esc(v.title) + '">' +
+          '<div class="modal-head">' +
+            '<div class="modal-title"><strong>' + esc(v.title) + '</strong>' +
+              '<span class="muted small">' + esc(subText) + '</span></div>' +
+            '<button class="icon-btn" type="button" data-close aria-label="Close player">✕</button>' +
+          '</div>' +
+          '<div class="ratio"><iframe src="' + src + '" title="' + esc(v.title) + '"' +
+            ' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"' +
+            ' referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>' +
+          '<div class="modal-foot">' +
+            '<a href="' + ytUrl + '" target="_blank" rel="noopener">Open on YouTube ↗</a>' +
+            '<span class="muted small">Watching inside Aero Academy counts toward your time.</span>' +
+          '</div>' +
+        '</div>';
+      playerMode = null;
+    }
+
     el.addEventListener('click', e => {
-      if (e.target === el || (e.target.closest && e.target.closest('[data-close]'))) closeModal();
+      if (e.target === el || (e.target.closest && e.target.closest('[data-close]'))) { closeModal(); return; }
+      const plBtn = e.target.closest && e.target.closest('.pl-item');
+      if (plBtn) playPlaylistItem(Number(plBtn.getAttribute('data-index')));
     });
     document.body.appendChild(el);
     modal = el;
-    window.Guard.setContext({ category: v.genre || 'browse', site: 'youtube', channel: v.channel || null, portal: false });
+
+    const firstItem = (playerMode && playerMode.type === 'playlist') ? playerMode.items[0] : null;
+    window.Guard.setContext({ category: v.genre || 'browse', site: 'youtube', channel: (firstItem && firstItem.channel) || v.channel || null, portal: false });
   }
 
   function closeModal(silent) {
     if (!modal) return;
     const old = modal;
     modal = null;
+    playerMode = null;
     if (old.parentNode) old.parentNode.removeChild(old);
     if (!silent) window.Guard.setContext(currentContext());
   }

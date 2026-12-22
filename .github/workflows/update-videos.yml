@@ -27,11 +27,14 @@ jobs:
       - name: Find new uploads on YouTube
         run: node scripts/update-videos.mjs
 
+      - name: Fetch the videos in each playlist
+        run: node scripts/update-playlists.mjs
+
       - name: Commit new videos
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/videos.json data/channels.json
+          git add data/videos.json data/channels.json data/playlists.json
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0
