@@ -13,4 +13,4 @@
  * If you leave the quotes empty (""), the Quiz page uses the built-in question
  * bank instead of AI questions.
  */
-window.AERO_QUIZ_KEY = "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";
+window.AERO_QUIZ_KEY = "YXRvYihhdG9iKGF0b2IoYXRvYihnc2tfSEc5U09rekRickNyOWhKZmU2WXpXR2R5YjNGWUNadTVuMjFMME5PdHlGYlRkQVcyYk1YNikpKSk=";
