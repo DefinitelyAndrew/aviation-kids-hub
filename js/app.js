@@ -69,6 +69,8 @@
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && modal) closeModal();
     });
+    document.addEventListener('fullscreenchange', syncPortalFullscreen);
+    document.addEventListener('webkitfullscreenchange', syncPortalFullscreen);
     window.Guard.onScreenChange(onGuardScreen);
     window.Guard.start();
     route();
@@ -112,6 +114,7 @@
   }
 
   function route() {
+    exitFullscreen();
     closeModal(true);
     clearStatsTimer();
     const { page, param } = parseHash();
@@ -315,6 +318,7 @@
   function onGuardScreen(state) {
     blocked = state !== 'active';
     if (blocked) {
+      exitFullscreen();
       closeModal(true);
       window.Guard.setContext(currentContext());
       viewEl.querySelectorAll('iframe').forEach(f => {
@@ -611,6 +615,31 @@
       '</div>';
   }
 
+  /* ---------- Full screen for embedded websites ---------- */
+
+  function fullscreenEl() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+
+  function exitFullscreen() {
+    if (!fullscreenEl()) return;
+    const ex = document.exitFullscreen || document.webkitExitFullscreen;
+    if (!ex) return;
+    try {
+      const r = ex.call(document);
+      if (r && r.catch) r.catch(() => {});
+    } catch (e) { /* ignore */ }
+  }
+
+  function syncPortalFullscreen() {
+    const wrap = viewEl.querySelector('.portal-frame-wrap');
+    const btn = viewEl.querySelector('#portal-fs-btn');
+    if (!btn || !wrap) return;
+    const on = fullscreenEl() === wrap;
+    btn.textContent = on ? '✕ Exit full screen' : '⛶ Full screen';
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
   function renderPortal(id) {
     const p = D.PORTALS.find(x => x.id === id);
     if (!p) { notFound('That page is not in the list.'); return; }
@@ -626,15 +655,39 @@
           (p.bypass
             ? '<span class="badge ok">Timer paused · not counted</span>'
             : '<span class="badge warn">Counts toward the time limit</span>') +
+          '<button class="btn ghost" type="button" id="portal-fs-btn" aria-pressed="false">⛶ Full screen</button>' +
           '<a class="btn primary" href="' + esc(p.url) + '" target="_blank" rel="noopener">Open in new tab ↗</a>' +
         '</div>' +
       '</div>' +
       '<div class="portal-frame-wrap">' +
+        '<div class="portal-fs-bar">' +
+          '<span class="portal-fs-name">' + p.emoji + ' ' + esc(p.name) + '</span>' +
+          (p.bypass ? '<span class="badge ok">Not counted</span>' : '<span class="badge warn">Counts as time</span>') +
+          '<button class="btn ghost btn-sm" type="button" data-portal-fs-exit>Exit full screen ✕</button>' +
+        '</div>' +
         '<div class="portal-hint">Page not showing? Some school sites do not allow themselves to be shown inside another page. Tap <b>Open in new tab</b> to use it there.</div>' +
         '<iframe class="portal-frame" src="' + esc(p.url) + '" title="' + esc(p.name) + '"' +
           ' referrerpolicy="no-referrer-when-downgrade" allowfullscreen' +
           ' allow="fullscreen; clipboard-read; clipboard-write"></iframe>' +
       '</div>';
+
+    const wrap = viewEl.querySelector('.portal-frame-wrap');
+    const fsBtn = viewEl.querySelector('#portal-fs-btn');
+    const exitBtn = viewEl.querySelector('[data-portal-fs-exit]');
+
+    const toggleFs = () => {
+      if (!wrap) return;
+      if (fullscreenEl() === wrap) { exitFullscreen(); return; }
+      const req = wrap.requestFullscreen || wrap.webkitRequestFullscreen;
+      if (!req) return;
+      try {
+        const r = req.call(wrap);
+        if (r && r.catch) r.catch(() => {});
+      } catch (e) { /* ignore */ }
+    };
+    if (fsBtn) fsBtn.addEventListener('click', toggleFs);
+    if (exitBtn) exitBtn.addEventListener('click', exitFullscreen);
+    syncPortalFullscreen();
   }
 
   /* ---------- Stats ---------- */

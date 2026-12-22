@@ -9,7 +9,7 @@ Live site: https://definitelyandrew.github.io/aviation-kids-hub/
 - **Videos** — YouTube videos and playlists, opened as embeds, grouped and sorted by genre. When a playlist plays, a side list shows every video in the playlist; tap any video in the list to play it.
 - **Channels** — recommended aviation, airport, documentary, animal, science, maths, art, story and English channels, sorted by genre. Each channel page has its own videos.
 - **New uploads** — a GitHub Action checks the channels' YouTube feeds every 3 hours. New videos are added to `data/videos.json` and appear on the site automatically as embeds.
-- **School & Music** — KooBits, myON, eZhishi, SLS and Spotify pages inside the site.
+- **School & Music** — KooBits, myON, eZhishi, SLS and Spotify pages inside the site. Each embedded page has a **⛶ Full screen** button. In full screen a small top bar has the site name, the time badge and an **Exit full screen** button. Esc also exits. Full screen closes by itself if a break, lock, downtime or page change starts.
 - **Time rules** (all times use Singapore time):
   - **Downtime**: the site is closed from 11:00 pm to 8:00 am. A downtime page shows the full time dashboard.
   - **Break**: after 1 hour of counted use, everything blocks for 10 minutes. It opens again by itself. The break does not count as use.
