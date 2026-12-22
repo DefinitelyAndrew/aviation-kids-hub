@@ -357,10 +357,30 @@
     setInterval(loop, 1000);
   }
 
+  function getLimit() {
+    const sg = window.StatsUI.partsOf(new Date());
+    const st = loadState(sg.key);
+    return { used: st.used, lockEnd: st.lockEnd, unlimited: st.lockEnd >= DAY_END / 2 };
+  }
+
+  /* Adds extra minutes to today's time limit (used by the quiz: +2 minutes per correct answer). */
+  function addBonus(minutes) {
+    const m = Number(minutes);
+    if (!isFinite(m) || m <= 0) return getLimit();
+    const sg = window.StatsUI.partsOf(new Date());
+    const st = loadState(sg.key);
+    st.lockEnd += m * MIN;
+    saveState(st);
+    loop();
+    return getLimit();
+  }
+
   window.Guard = {
     start,
     setContext(c) { ctx = c; },
     onScreenChange(fn) { listeners.push(fn); },
-    getScreen() { return screen; }
+    getScreen() { return screen; },
+    getLimit,
+    addBonus
   };
 })();

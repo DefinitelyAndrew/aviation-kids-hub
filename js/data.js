@@ -18,7 +18,22 @@
   const EXTRA_CATEGORIES = {
     portals: 'Learning portals',
     music: 'Music',
-    browse: 'Browsing this site'
+    browse: 'Browsing this site',
+    quiz: 'Quiz'
+  };
+
+  /* Quiz settings. Each correct answer adds bonusMinutes to today's time limit. */
+  const QUIZ = {
+    groqUrl: 'https://api.groq.com/openai/v1/chat/completions',
+    model: 'openai/gpt-oss-20b',
+    questionsPerRound: 5,
+    bonusMinutes: 2,
+    topics: [
+      { id: 'mixed', label: 'Mixed', emoji: '🎲' },
+      { id: 'ww1', label: 'First World War', emoji: '🪖' },
+      { id: 'ww2', label: 'Second World War', emoji: '🎖️' },
+      { id: 'planes', label: 'Aeroplanes', emoji: '🛩️' }
+    ]
   };
 
   const PORTALS = [
@@ -85,6 +100,7 @@
   window.APP_DATA = {
     GENRES,
     EXTRA_CATEGORIES,
+    QUIZ,
     PORTALS,
     TOP5,
     ACTIVITY,

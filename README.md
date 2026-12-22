@@ -15,6 +15,7 @@ Live site: https://definitelyandrew.github.io/aviation-kids-hub/
   - **Break**: after 1 hour of counted use, everything blocks for 10 minutes. It opens again by itself. The break does not count as use.
   - **Time up (1 h 30 m counted)**: the site locks and asks for the parent password. A wrong password keeps it locked. After the correct password, the parent picks 30 minutes, 1 hour, rest of the day, or a custom number of minutes. The total used today is shown.
 - **Portals**: only KooBits, myON, eZhishi and SLS bypass the break and the time-up lock. Their time is not counted in the limit, but it is shown in the stats. Spotify counts like normal use. Downtime closes everything, including portals.
+- **Quiz**: interactive multiple-choice quiz on the First World War, the Second World War and aeroplanes, with topics (Mixed, First World War, Second World War, Aeroplanes). Each round has 5 questions. Every correct answer adds **2 minutes** to today's time limit. New questions come from **Groq AI** (`openai/gpt-oss-20b`) every time a round starts, when a parent adds a free Groq API key in **AI settings** on the Quiz page. The key is kept in this browser (`localStorage`) only, never in the website files. Without a key, or when Groq is busy, questions come from a built-in bank of 27 questions.
 - **Stats**: today's used time, learning-portal time, all activity, and comparisons with yesterday, last week (7-day daily average) and last month (30-day daily average). Breakdowns are sorted by category, by website and by channel.
 
 ## Files
@@ -23,10 +24,11 @@ Live site: https://definitelyandrew.github.io/aviation-kids-hub/
 | --- | --- |
 | `index.html` | Page shell and top bar |
 | `css/style.css` | Styles |
-| `js/data.js` | Genres, portals, Top 5 list, activity questions |
+| `js/data.js` | Genres, portals, quiz settings, Top 5 list, activity questions |
 | `js/stats.js` | Stats dashboard (today, comparisons, breakdowns) |
 | `js/guard.js` | Downtime, 10-minute break, password lock and time counting |
 | `js/app.js` | Views, routing, video player, portals |
+| `js/quiz.js` | Quiz: Groq questions, built-in bank, +2 minute reward |
 | `data/channels.json` | Channels with genre, handle and YouTube channel ID |
 | `data/curated.json` | Hand-picked videos and playlists |
 | `data/videos.json` | Auto-updated newest uploads from the channels |
@@ -40,3 +42,4 @@ Live site: https://definitelyandrew.github.io/aviation-kids-hub/
 - School portals may refuse to show inside another page. Each portal page has an **Open in new tab** button for that case.
 - To add or change channels, edit `data/channels.json` (genre, name, handle, points). The updater fills in a missing `channelId` from the handle.
 - To check for new videos by hand: GitHub → Actions → **Update YouTube videos** → Run workflow.
+- To turn on AI quiz questions: open the Quiz page, press **⚙️ AI settings**, and paste a free Groq API key from https://console.groq.com/keys. Do this once on each device you use.

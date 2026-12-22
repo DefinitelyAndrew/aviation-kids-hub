@@ -86,6 +86,7 @@
       const p = D.PORTALS.find(x => x.id === param);
       if (p) return { category: p.category, site: p.id, channel: null, portal: !!p.bypass };
     }
+    if (page === 'quiz') return { category: 'quiz', site: 'browse', channel: null, portal: false };
     return BROWSE_CTX;
   }
 
@@ -93,7 +94,7 @@
     let key = page;
     if (page === 'channel') key = 'channels';
     if (page === 'portal') key = 'portals';
-    if (['home', 'videos', 'channels', 'portals', 'stats'].indexOf(key) === -1) key = 'home';
+    if (['home', 'videos', 'channels', 'quiz', 'portals', 'stats'].indexOf(key) === -1) key = 'home';
     document.querySelectorAll('[data-nav]').forEach(a => {
       const on = a.getAttribute('data-nav') === key;
       a.classList.toggle('active', on);
@@ -112,6 +113,7 @@
     if (page === 'videos') renderVideos();
     else if (page === 'channels') renderChannels();
     else if (page === 'channel') renderChannel(param);
+    else if (page === 'quiz') window.Quiz.mount(viewEl);
     else if (page === 'portals') renderPortals();
     else if (page === 'portal') renderPortal(param);
     else if (page === 'stats') renderStats();
@@ -264,6 +266,17 @@
       '<section class="section">' +
         '<div class="section-head"><h2>⭐ Start here: Top 5</h2><p class="muted">The best channels to begin with.</p></div>' +
         '<div class="top-grid">' + top + '</div>' +
+      '</section>' +
+
+      '<section class="section">' +
+        '<div class="quiz-promo">' +
+          '<div>' +
+            '<p class="eyebrow">Quiz challenge</p>' +
+            '<h2>🧠 Answer quiz questions. Earn +2 minutes.</h2>' +
+            '<p>Questions about the World Wars and aeroplanes, new every time. Every correct answer adds 2 minutes to today\'s time limit.</p>' +
+          '</div>' +
+          '<a class="btn primary" href="#/quiz">Start the quiz</a>' +
+        '</div>' +
       '</section>' +
 
       (latest.length
