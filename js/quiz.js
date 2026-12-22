@@ -506,7 +506,7 @@
       ? 'Rest of today is already unlocked.'
       : 'Today\'s time limit is now ' + window.StatsUI.fmtDur(lim.lockEnd) + '.';
     let note = source === 'ai' ? 'These questions were made by Groq AI.' : 'These questions came from the built-in question bank.';
-    if (aiError) note = 'Groq could not be used (' + aiError + ') So built-in questions were used.';
+    if (aiError) note = 'Groq could not be used (' + aiError.replace(/\.\s*$/, '') + '). Built-in questions were used instead.';
 
     const reviewHtml = review
       .filter(r => r.chosen !== r.q.answer)
