@@ -96,6 +96,8 @@
         usedEl.textContent = 'Timer paused · ' + portalPause;
       } else if (ctx && ctx.portal) {
         usedEl.textContent = 'Portal time · timer paused';
+      } else if (document.visibilityState === 'visible' && !document.hasFocus()) {
+        usedEl.textContent = 'Timer paused · come back to this page';
       } else {
         usedEl.textContent = 'Today: ' + window.StatsUI.fmtDur(st.used);
       }
@@ -107,6 +109,11 @@
       const wrap = barEl.parentElement;
       if (wrap) wrap.classList.toggle('portal', !!(ctx && ctx.portal) || !!portalPause);
     }
+  }
+
+  /* True only when the page is in front and the browser window has focus. */
+  function onPage() {
+    return document.visibilityState === 'visible' && document.hasFocus();
   }
 
   function loop() {
@@ -135,7 +142,7 @@
       }
     }
 
-    if (next === 'active' && ctx && document.visibilityState === 'visible' && !portalPause) {
+    if (next === 'active' && ctx && onPage() && !portalPause) {
       const dt = Math.min(Math.max(now - lastTick, 0), 1500);
       if (dt > 0) addTime(ctx, dt, sg.key, st);
     }
@@ -358,6 +365,8 @@
       lastTick = Date.now();
       if (document.visibilityState === 'visible') portalPause = null;
     });
+    window.addEventListener('focus', () => { lastTick = Date.now(); });
+    window.addEventListener('blur', () => { lastTick = Date.now(); });
     const resume = () => { if (portalPause) { portalPause = null; lastTick = Date.now(); } };
     document.addEventListener('pointerdown', resume, true);
     document.addEventListener('keydown', resume, true);

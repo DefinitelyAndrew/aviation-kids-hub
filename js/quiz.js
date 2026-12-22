@@ -5,7 +5,6 @@
 
   const D = window.APP_DATA;
   const Q = D.QUIZ;
-  const KEY = 'aero.quiz.key';
   const LEVEL_KEY = 'aero.quiz.level';
   const PROGRESS = 'aero.quiz.v1';
   const FILE_KEY = (typeof window.AERO_QUIZ_KEY === 'string' ? window.AERO_QUIZ_KEY : '').trim();
@@ -70,8 +69,6 @@
   let source = 'local';     // 'ai' | 'local'
   let aiError = '';
   let loadingMsg = '';
-  let settingsOpen = false;
-  let keyMsg = '';
   let level = 'easy';
 
   function esc(s) {
@@ -91,11 +88,7 @@
     return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   }
 
-  function localKey() {
-    try { return (localStorage.getItem(KEY) || '').trim(); } catch (e) { return ''; }
-  }
-
-  function getKey() { return localKey() || FILE_KEY; }
+  function getKey() { return FILE_KEY; }
 
   function levelIndex() {
     const i = LEVELS.findIndex(l => l.id === level);
@@ -117,10 +110,6 @@
   function setLevel(v) {
     level = v;
     try { localStorage.setItem(LEVEL_KEY, v); } catch (e) { /* ignore */ }
-  }
-
-  function setKey(k) {
-    try { if (k) localStorage.setItem(KEY, k); else localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
   }
 
   function todayKey() { return window.StatsUI.partsOf(new Date()).key; }
@@ -277,8 +266,6 @@
   /* ---------- Game flow ---------- */
 
   async function startQuiz() {
-    settingsOpen = false;
-    keyMsg = '';
     aiError = '';
     const count = Q.questionsPerRound;
     const progress = loadProgress();
@@ -362,60 +349,6 @@
     else renderHome();
   }
 
-  function settingsHtml(key) {
-    const fileOn = !!FILE_KEY;
-    const hasLocal = !!localKey();
-    const msg = keyMsg || (key
-      ? (hasLocal ? 'AI quizzes are on. Each round asks Groq for new questions.' : 'AI quizzes are on with the key from js/quiz-key.js.')
-      : 'Without a key, the quiz uses the built-in question bank.');
-    return '' +
-      '<div class="quiz-settings">' +
-        '<p><b>For parents.</b> Aero Academy asks Groq for fresh quiz questions. Groq needs a free API key. ' +
-        (fileOn
-          ? 'A key is already set in <code>js/quiz-key.js</code>, so every device uses it. A key saved below replaces it on this browser only.'
-          : 'Put the key in <code>js/quiz-key.js</code> to use it on every device, or save it below in this browser only.') + '</p>' +
-        '<ol>' +
-          '<li>Open <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> and make a free account.</li>' +
-          '<li>Click <b>Create API Key</b>, then copy the key. It starts with <code>gsk_</code>.</li>' +
-          '<li>Paste the key into <code>js/quiz-key.js</code> and push it to GitHub, or paste it below and press <b>Save</b>.</li>' +
-        '</ol>' +
-        '<p class="small"><b>Note:</b> this website repo is public. A key in <code>js/quiz-key.js</code> can be read by anyone. If the key leaks, delete it at console.groq.com and make a new one.</p>' +
-        '<div class="custom-row">' +
-          '<input id="quiz-key" type="password" autocomplete="off" spellcheck="false" placeholder="' +
-            (key ? 'Key saved ✓ — paste a new key to change it' : 'Paste your Groq key (gsk_…)') + '">' +
-          '<button class="btn primary" type="button" id="quiz-key-save">Save</button>' +
-          (hasLocal ? '<button class="btn ghost" type="button" id="quiz-key-remove">Remove saved key</button>' : '') +
-        '</div>' +
-        '<p class="muted small" id="quiz-key-msg">' + esc(msg) + '</p>' +
-      '</div>';
-  }
-
-  function bindSettings() {
-    const save = root.querySelector('#quiz-key-save');
-    const input = root.querySelector('#quiz-key');
-    const doSave = () => {
-      const k = (input && input.value || '').trim();
-      if (k.length < 20) {
-        keyMsg = 'That key looks too short. Copy the whole key from Groq and try again.';
-        render();
-        return;
-      }
-      setKey(k);
-      settingsOpen = false;
-      keyMsg = '';
-      render();
-    };
-    if (save) save.addEventListener('click', doSave);
-    if (input) input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doSave(); } });
-    const rem = root.querySelector('#quiz-key-remove');
-    if (rem) rem.addEventListener('click', () => {
-      setKey('');
-      settingsOpen = false;
-      keyMsg = '';
-      render();
-    });
-  }
-
   function renderHome() {
     const key = getKey();
     const prog = loadProgress();
@@ -432,9 +365,7 @@
       '<div class="quiz-card">' +
         '<div class="quiz-status-row">' +
           (key ? '<span class="badge ok">✨ AI quizzes on · Groq</span>' : '<span class="badge">Built-in questions</span>') +
-          '<button class="btn ghost btn-sm" type="button" id="quiz-settings-toggle">⚙️ AI settings</button>' +
         '</div>' +
-        (settingsOpen ? settingsHtml(key) : '') +
         '<h2>Pick a topic</h2>' +
         '<div class="chips quiz-topics">' +
           Q.topics.map(t => '<button class="chip' + (topic === t.id ? ' active' : '') + '" type="button" data-topic="' + t.id + '">' + t.emoji + ' ' + esc(t.label) + '</button>').join('') +
@@ -451,7 +382,7 @@
         '<p class="muted small">' +
           (key
             ? 'Groq makes fresh questions for every round at the difficulty you pick. If Groq is busy, built-in questions are used instead.'
-            : 'Want new AI questions every time? A parent can put a free Groq API key in <code>js/quiz-key.js</code>, or add it in <b>AI settings</b>.') +
+            : 'Want new AI questions every time? A parent can put a free Groq API key in <code>js/quiz-key.js</code>.') +
         '</p>' +
       '</div>' +
       '<div class="quiz-stats-row">' +
@@ -460,11 +391,6 @@
         '<div class="quiz-stat"><span>Time limit today</span><strong>' + esc(limitText) + '</strong></div>' +
       '</div>';
 
-    root.querySelector('#quiz-settings-toggle').addEventListener('click', () => {
-      settingsOpen = !settingsOpen;
-      keyMsg = '';
-      render();
-    });
     root.querySelectorAll('[data-topic]').forEach(b => {
       b.addEventListener('click', () => { topic = b.getAttribute('data-topic'); render(); });
     });
@@ -472,7 +398,6 @@
       b.addEventListener('click', () => { setLevel(b.getAttribute('data-level')); render(); });
     });
     root.querySelector('#quiz-start').addEventListener('click', startQuiz);
-    if (settingsOpen) bindSettings();
   }
 
   function renderLoading() {
@@ -592,8 +517,6 @@
     root = container;
     level = loadLevel();
     phase = 'home';
-    settingsOpen = false;
-    keyMsg = '';
     aiError = '';
     render();
   }

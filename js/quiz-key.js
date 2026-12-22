@@ -10,7 +10,7 @@
  * live site. Keep the key limited in the Groq console and delete/change it if
  * you think someone else used it.
  *
- * If you leave the quotes empty (""), the Quiz page falls back to the key that
- * a parent saved in Quiz -> AI settings (stored in that browser only).
+ * If you leave the quotes empty (""), the Quiz page uses the built-in question
+ * bank instead of AI questions.
  */
 window.AERO_QUIZ_KEY = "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";
