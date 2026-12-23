@@ -408,7 +408,7 @@
       '<section class="section">' +
         '<div class="portal-strip">' +
           '<div><h2>🏫 School portals &amp; music</h2>' +
-            '<p class="muted">KooBits, myON, eZhishi, SLS, Spotify and Roblox open in a new tab. Roblox counts toward the daily limit; the timer pauses for the others.</p></div>' +
+            '<p class="muted">KooBits, myON, eZhishi, SLS, Spotify, Roblox, YouTube Kids, YouTube, Chess.com and ChessKid open in a new tab. Roblox, YouTube Kids, YouTube, Chess.com and ChessKid count toward the daily limit; the timer pauses for the school pages and Spotify.</p></div>' +
           '<a class="btn primary" href="#/portals">Open school pages</a>' +
         '</div>' +
       '</section>';
@@ -580,15 +580,15 @@
       '<div class="page-head">' +
         '<p class="eyebrow">School &amp; music</p>' +
         '<h1>Open your school pages</h1>' +
-        '<p>Each page opens in a new tab. Roblox has screen limits; the timer pauses for the other pages.</p>' +
+        '<p>Each page opens in a new tab. Roblox, YouTube Kids, YouTube, Chess.com and ChessKid have screen limits. The timer pauses for the school pages and Spotify.</p>' +
       '</div>' +
       '<div class="notice">' +
         '<strong>How time works on these pages</strong>' +
         '<ul>' +
           '<li>Tap a card to open the page or app in a <b>new tab</b>.</li>' +
-          '<li><b>Roblox:</b> time counts toward the same daily limit. The rest break, the time-up lock and downtime also work on Roblox. When the time is up, Roblox closes and Aero Academy locks.</li>' +
+          '<li><b>Roblox, YouTube Kids, YouTube, Chess.com and ChessKid:</b> time counts toward the same daily limit. The rest break, the time-up lock and downtime also work on them. When the time is up, the page closes and Aero Academy locks.</li>' +
           '<li><b>School pages and Spotify:</b> the Aero Academy timer <b>pauses</b> while the new tab is in front. Time there does not count toward the time limit.</li>' +
-          '<li>Time on school pages and Spotify is not added to the <a href="#/stats">stats</a>. Roblox time is added.</li>' +
+          '<li>Time on school pages and Spotify is not added to the <a href="#/stats">stats</a>. Time on the limited apps is added.</li>' +
         '</ul>' +
       '</div>' +
       '<div class="portal-grid">' + D.PORTALS.map(p => '' +
@@ -603,7 +603,7 @@
                 : '<span class="badge ok">Timer pauses</span>') +
               '<span class="badge">New tab</span>' +
             '</div>' +
-            '<span class="link">' + (p.timed ? 'Open Roblox ↗' : 'Open in a new tab ↗') + '</span>' +
+            '<span class="link">' + (p.timed ? 'Open ' + esc(p.name) + ' ↗' : 'Open in a new tab ↗') + '</span>' +
           '</div>' +
         '</a>').join('') +
       '</div>';

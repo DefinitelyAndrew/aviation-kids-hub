@@ -19,6 +19,10 @@
     portals: 'Learning portals',
     music: 'Music',
     roblox: 'Roblox',
+    ytkids: 'YouTube Kids',
+    yt: 'YouTube',
+    chess: 'Chess.com',
+    chesskid: 'ChessKid',
     browse: 'Browsing this site',
     quiz: 'Quiz'
   };
@@ -74,6 +78,26 @@
       id: 'roblox', name: 'Roblox', emoji: '🎮', url: 'https://www.roblox.com/',
       desc: 'Play Roblox games. Time on Roblox counts toward the same daily limit.', category: 'roblox',
       tip: 'Ask a parent before you log in.', timed: true
+    },
+    {
+      id: 'ytkids', name: 'YouTube Kids', emoji: '🧸', url: 'https://www.youtubekids.com/',
+      desc: 'Kid-friendly videos. Time on YouTube Kids counts toward the same daily limit.', category: 'ytkids',
+      tip: 'Ask a parent before you change any settings.', timed: true
+    },
+    {
+      id: 'yt', name: 'YouTube', emoji: '📺', url: 'https://www.youtube.com/',
+      desc: 'Videos and channels. Time on YouTube counts toward the same daily limit.', category: 'yt',
+      tip: 'Ask a parent before you log in.', timed: true
+    },
+    {
+      id: 'chess', name: 'Chess.com', emoji: '♟️', url: 'https://www.chess.com/',
+      desc: 'Play chess and solve puzzles. Time on Chess.com counts toward the same daily limit.', category: 'chess',
+      tip: 'Ask a parent before you log in.', timed: true
+    },
+    {
+      id: 'chesskid', name: 'ChessKid', emoji: '🧩', url: 'https://www.chesskid.com/',
+      desc: 'Chess for kids. Time on ChessKid counts toward the same daily limit.', category: 'chesskid',
+      tip: 'Log in with your own ChessKid account.', timed: true
     }
   ];
 
@@ -108,7 +132,11 @@
     ezhishi: 'eZhishi',
     sls: 'SLS',
     spotify: 'Spotify',
-    roblox: 'Roblox'
+    roblox: 'Roblox',
+    ytkids: 'YouTube Kids',
+    yt: 'YouTube',
+    chess: 'Chess.com',
+    chesskid: 'ChessKid'
   };
 
   window.APP_DATA = {
