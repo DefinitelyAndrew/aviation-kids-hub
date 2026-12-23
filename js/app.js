@@ -429,7 +429,7 @@
 
       '<section class="section">' +
         '<div class="portal-strip">' +
-          '<div><h2>🏫 School portals &amp; music</h2>' +
+          '<div><h2>🏫 School pages &amp; games</h2>' +
             '<p class="muted">KooBits, myON, eZhishi, SLS, Spotify, Roblox, YouTube Kids, YouTube, Chess.com and ChessKid open in a new tab. Roblox, YouTube Kids, YouTube, Chess.com and ChessKid count toward the daily limit; the timer pauses for the school pages and Spotify.</p></div>' +
           '<a class="btn primary" href="#/portals">Open school pages</a>' +
         '</div>' +
@@ -676,7 +676,7 @@
   function renderPortals() {
     viewEl.innerHTML = '' +
       '<div class="page-head">' +
-        '<p class="eyebrow">School &amp; music</p>' +
+        '<p class="eyebrow">School &amp; games</p>' +
         '<h1>Open your school pages</h1>' +
         '<p>Each page opens in a new tab. Roblox, YouTube Kids, YouTube, Chess.com and ChessKid have screen limits. The timer pauses for the school pages and Spotify.</p>' +
       '</div>' +
