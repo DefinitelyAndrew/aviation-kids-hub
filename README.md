@@ -4,6 +4,25 @@ A kid-friendly aviation and learning hub, published with GitHub Pages.
 
 Live site: https://definitelyandrew.github.io/aviation-kids-hub/
 
+## iPad home screen app
+
+Aero Academy is also a web app (PWA). You can put it on the iPad home screen and open it like a normal app, without the Safari bars.
+
+**Add it to the iPad home screen:**
+
+1. Open https://definitelyandrew.github.io/aviation-kids-hub/ in **Safari** on the iPad.
+2. Tap the **Share** button (square with an up arrow).
+3. Tap **Add to Home Screen**, then tap **Add**.
+
+**How the app works on the iPad:**
+
+- It opens in its own full screen with the plane app icon.
+- It works without the Safari address bar and toolbar.
+- The page is saved on the iPad, so the app shell and the lists open even when the internet is slow or off. Videos, quiz AI questions and school portals still need the internet.
+- The time rules and the time counting work the same way. Time counts only while the Aero Academy app is on screen. When you switch to another app, the timer pauses.
+- It uses the same address and the same browser storage as the Safari site, so the time count and stats are shared with Safari.
+- Files: `manifest.webmanifest`, `sw.js` (service worker that saves the app shell), `icons/` (app icons).
+
 ## What is inside
 
 - **Videos** — YouTube videos and playlists, opened as embeds, grouped and sorted by genre. When a playlist plays, a side list shows every video in the playlist; tap any video in the list to play it.
@@ -22,7 +41,10 @@ Live site: https://definitelyandrew.github.io/aviation-kids-hub/
 
 | Path | Purpose |
 | --- | --- |
-| `index.html` | Page shell and top bar |
+| `index.html` | Page shell, top bar, manifest and service worker links |
+| `manifest.webmanifest` | Web app manifest for the iPad home screen app |
+| `sw.js` | Service worker: saves the app shell for offline use |
+| `icons/` | App icons (180, 192, 512 px) |
 | `css/style.css` | Styles |
 | `js/data.js` | Genres, portals, quiz settings, Top 5 list, activity questions |
 | `js/stats.js` | Stats dashboard (today, comparisons, breakdowns) |

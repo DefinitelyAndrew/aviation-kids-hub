@@ -96,7 +96,7 @@
         usedEl.textContent = 'Timer paused · ' + portalPause;
       } else if (ctx && ctx.portal) {
         usedEl.textContent = 'Portal time · timer paused';
-      } else if (document.visibilityState === 'visible' && !document.hasFocus()) {
+      } else if (document.visibilityState === 'visible' && !onPage()) {
         usedEl.textContent = 'Timer paused · come back to this page';
       } else {
         usedEl.textContent = 'Today: ' + window.StatsUI.fmtDur(st.used);
@@ -111,9 +111,17 @@
     }
   }
 
-  /* True only when the page is in front and the browser window has focus. */
+  /* True when this app is open in a home screen app (iPad app mode). */
+  function isStandalone() {
+    if (navigator.standalone === true) return true;
+    return typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches;
+  }
+
+  /* True only when the page is in front and, in a browser, the window has focus. */
   function onPage() {
-    return document.visibilityState === 'visible' && document.hasFocus();
+    if (document.visibilityState !== 'visible') return false;
+    if (isStandalone()) return true;
+    return document.hasFocus();
   }
 
   function loop() {
