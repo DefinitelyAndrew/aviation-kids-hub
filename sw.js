@@ -1,7 +1,7 @@
 /* Aero Academy service worker: keeps the app shell ready for the iPad home screen app and for offline use. */
 'use strict';
 
-const CACHE = 'aero-academy-v3';
+const CACHE = 'aero-academy-v4';
 const SHELL = [
   './',
   'index.html',
@@ -12,6 +12,7 @@ const SHELL = [
   'js/quiz-key.js',
   'js/quiz.js',
   'js/app.js',
+  'data/channel-playlists.json',
   'manifest.webmanifest',
   'icons/icon-180.png',
   'icons/icon-192.png',

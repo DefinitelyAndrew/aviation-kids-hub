@@ -11,6 +11,8 @@
   let feed = [];              // auto-updated newest uploads from data/videos.json
   let feedUpdatedAt = null;
   let playlistsMap = {};       // playlist id -> { id, title, items[] } from data/playlists.json
+  let channelPlaylists = {};   // channel id -> [{ id, title, count }] from data/channel-playlists.json
+  let gridSeq = 0;
   let playerMode = null;       // state of an open playlist player
   const chById = new Map();
   let modal = null;
@@ -55,12 +57,12 @@
       }
     } catch (e) { feed = []; }
     try {
-      const pRes = await fetch('data/playlists.json?t=' + Date.now());
-      if (pRes.ok) {
-        const pJson = await pRes.json();
-        playlistsMap = (pJson && pJson.playlists && typeof pJson.playlists === 'object') ? pJson.playlists : {};
+      const cpRes = await fetch('data/channel-playlists.json?t=' + Date.now());
+      if (cpRes.ok) {
+        const cpJson = await cpRes.json();
+        channelPlaylists = (cpJson && cpJson.playlists && typeof cpJson.playlists === 'object') ? cpJson.playlists : {};
       }
-    } catch (e) { playlistsMap = {}; }
+    } catch (e) { channelPlaylists = {}; }
 
     channels.forEach(c => chById.set(c.id, c));
     feed = feed.map(v => Object.assign({ type: 'video' }, v));
@@ -153,6 +155,8 @@
 
   function bindVideoCards(scope) {
     (scope || viewEl).querySelectorAll('.video-card').forEach(btn => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
       btn.addEventListener('click', () => {
         openPlayer({
           id: btn.getAttribute('data-vid'),
@@ -176,6 +180,23 @@
           (sub ? '<span class="pl-sub">' + sub + '</span>' : '') + '</span>' +
         '</button>' +
       '</li>';
+  }
+
+  /* Loads the video list of every playlist the first time a playlist opens. */
+  let playlistsLoaded = false;
+  let playlistsPromise = null;
+  function ensurePlaylists() {
+    if (playlistsLoaded) return Promise.resolve();
+    if (!playlistsPromise) {
+      playlistsPromise = fetch('data/playlists.json?t=' + Date.now())
+        .then(r => (r.ok ? r.json() : null))
+        .then(pJson => {
+          playlistsMap = (pJson && pJson.playlists && typeof pJson.playlists === 'object') ? pJson.playlists : {};
+          playlistsLoaded = true;
+        })
+        .catch(() => { playlistsPromise = null; });
+    }
+    return playlistsPromise;
   }
 
   function playlistEmbedUrl(videoId, listId) {
@@ -213,10 +234,11 @@
     window.Guard.setContext({ category: playerMode.genre || 'browse', site: 'youtube', channel: it.channel || playerMode.channel || null, portal: false });
   }
 
-  function openPlayer(v) {
+  async function openPlayer(v) {
     closeModal(true);
     const genre = D.genreById(v.genre);
     const isPlaylist = v.type === 'playlist';
+    if (isPlaylist) await ensurePlaylists();
     const pl = isPlaylist ? playlistsMap[v.id] : null;
     const items = (pl && Array.isArray(pl.items)) ? pl.items.filter(it => it && it.id) : [];
     const subText = (v.channel || '') + (v.genre ? ' · ' + genre.name : '');
@@ -418,11 +440,59 @@
 
   /* ---------- Videos ---------- */
 
-  function videosForGenre(gid) {
-    const cur = curated.filter(v => v.genre === gid).map(v => Object.assign({ type: 'video' }, v));
-    const seen = new Set(cur.map(v => v.id));
-    const f = feed.filter(v => v.genre === gid && !seen.has(v.id));
-    return f.concat(cur);
+  const FIRST_BATCH = 12;
+  const MORE_BATCH = 24;
+
+  /* Shows a few cards, then a "Show more" button for the rest. */
+  function pagedGrid(items, showNew) {
+    const id = 'vg-' + (++gridSeq);
+    const html = '<div class="video-grid" id="' + id + '">' +
+      items.slice(0, FIRST_BATCH).map(v => videoCard(v, showNew ? showNew(v) : false)).join('') + '</div>' +
+      (items.length > FIRST_BATCH
+        ? '<div class="more-wrap"><button class="btn ghost" type="button" data-more="' + id + '">Show more (' + (items.length - FIRST_BATCH) + ' left)</button></div>'
+        : '');
+    return { html: html, id: id, items: items };
+  }
+
+  function bindPagedGrids(container, grids) {
+    container.querySelectorAll('[data-more]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-more');
+        const grid = container.querySelector('#' + id);
+        const items = grids[id] || [];
+        if (!grid) return;
+        const shown = grid.querySelectorAll('.video-card').length;
+        const next = items.slice(shown, shown + MORE_BATCH);
+        if (next.length) {
+          grid.insertAdjacentHTML('beforeend', next.map(v => videoCard(v, false)).join(''));
+          bindVideoCards(grid);
+        }
+        const left = items.length - shown - next.length;
+        if (left > 0) btn.textContent = 'Show more (' + left + ' left)';
+        else if (btn.parentElement) btn.parentElement.remove();
+      });
+    });
+  }
+
+  /* Playlists of one channel, as cards. */
+  function channelPlaylistCards(cid) {
+    const c = chById.get(cid);
+    const raw = channelPlaylists[cid] || [];
+    return raw.map(p => ({
+      type: 'playlist', id: p.id, title: p.title || 'Playlist',
+      channel: c ? c.name : '', channelId: cid, genre: c ? c.genre : ''
+    }));
+  }
+
+  /* Everything in one genre: channel playlists, hand-picked videos and every channel video. */
+  function genreItems(gid) {
+    const out = [];
+    const seen = new Set();
+    const add = v => { if (!v || !v.id || seen.has(v.id)) return; seen.add(v.id); out.push(v); };
+    channels.forEach(c => { if (c.genre === gid) channelPlaylistCards(c.id).forEach(add); });
+    curated.filter(v => v.genre === gid).forEach(v => add(Object.assign({ type: v.type || 'video' }, v)));
+    feed.filter(v => v.genre === gid).forEach(add);
+    return out;
   }
 
   function renderVideos() {
@@ -431,28 +501,32 @@
     function draw() {
       const chips = ['<button class="chip' + (filter === 'all' ? ' active' : '') + '" type="button" data-filter="all">All</button>']
         .concat(D.GENRES.map(g => {
-          const n = videosForGenre(g.id).length;
+          const n = genreItems(g.id).length;
           return n ? '<button class="chip' + (filter === g.id ? ' active' : '') + '" type="button" data-filter="' + g.id + '">' + g.emoji + ' ' + esc(g.name) + ' (' + n + ')</button>' : '';
         })).join('');
 
-      const newSection = feed.length && filter === 'all'
+      const fresh = feed.filter(v => v.new);
+      const newSection = fresh.length && filter === 'all'
         ? '<section class="section new-section">' +
-            '<div class="section-head"><h2>🆕 New from your channels <span class="count">' + feed.length + '</span></h2>' +
-              '<p class="muted">New uploads found on YouTube' + (feedUpdatedAt ? ' · checked ' + esc(fmtWhen(feedUpdatedAt)) : '') + '.</p></div>' +
-            '<div class="video-grid">' + feed.slice(0, 12).map(v => videoCard(v, true)).join('') + '</div>' +
+            '<div class="section-head"><h2>🆕 New from your channels <span class="count">' + fresh.length + '</span></h2>' +
+              '<p class="muted">Latest uploads found on YouTube' + (feedUpdatedAt ? ' · checked ' + esc(fmtWhen(feedUpdatedAt)) : '') + '. Every video and playlist is in the genre lists below.</p></div>' +
+            '<div class="video-grid">' + fresh.slice(0, 12).map(v => videoCard(v, true)).join('') + '</div>' +
           '</section>'
         : '';
 
+      const grids = {};
       const sections = D.GENRES.map(g => {
         if (filter !== 'all' && filter !== g.id) return '';
-        const list = videosForGenre(g.id);
+        const list = genreItems(g.id);
         if (!list.length) return '';
-        const feedIds = new Set(feed.map(v => v.id));
+        const pg = pagedGrid(list, v => !!v.new);
+        grids[pg.id] = pg.items;
+        const plCount = list.filter(v => v.type === 'playlist').length;
         return '' +
           '<section class="section genre-section" id="genre-' + g.id + '">' +
             '<div class="section-head"><h2>' + g.emoji + ' ' + esc(g.name) + ' <span class="count">' + list.length + '</span></h2>' +
-              '<p class="muted">' + esc(g.blurb) + '</p></div>' +
-            '<div class="video-grid">' + list.map(v => videoCard(v, feedIds.has(v.id))).join('') + '</div>' +
+              '<p class="muted">' + esc(g.blurb) + (plCount ? ' Includes ' + plCount + ' playlists.' : '') + '</p></div>' +
+            pg.html +
           '</section>';
       }).join('');
 
@@ -460,13 +534,14 @@
         '<div class="page-head">' +
           '<p class="eyebrow">Video library</p>' +
           '<h1>Watch and learn</h1>' +
-          '<p>Pick a genre, then press play. Videos open inside this page.</p>' +
+          '<p>Pick a genre, then press play. All videos and playlists from the channels are sorted by genre. Videos open inside this page.</p>' +
         '</div>' +
         '<div class="chips" role="group" aria-label="Filter by genre">' + chips + '</div>' +
         newSection +
         (sections || '<div class="panel"><p>No videos in this genre yet.</p></div>');
 
       bindVideoCards();
+      bindPagedGrids(viewEl, grids);
       viewEl.querySelectorAll('[data-filter]').forEach(btn => {
         btn.addEventListener('click', () => { filter = btn.getAttribute('data-filter'); draw(); });
       });
@@ -523,9 +598,18 @@
     const isExternal = c.type === 'external';
 
     const feedHere = feed.filter(v => v.channelId === c.id || v.channel === c.name);
-    const feedIds = new Set(feedHere.map(v => v.id));
-    const curatedHere = curated.filter(v => v.channelId === c.id).map(v => Object.assign({ type: 'video' }, v));
-    const allVids = feedHere.concat(curatedHere.filter(v => !feedIds.has(v.id)));
+    const curatedHere = curated.filter(v => v.channelId === c.id).map(v => Object.assign({ type: v.type || 'video' }, v));
+
+    const grids = {};
+    const seen = new Set();
+    const pls = [];
+    const vids = [];
+    const addPl = p => { if (!p || !p.id || seen.has(p.id)) return; seen.add(p.id); pls.push(p); };
+    const addVid = v => { if (!v || !v.id || seen.has(v.id)) return; seen.add(v.id); vids.push(v); };
+    channelPlaylistCards(c.id).forEach(addPl);
+    curatedHere.filter(v => v.type === 'playlist').forEach(addPl);
+    feedHere.forEach(v => addVid(Object.assign({ type: 'video' }, v)));
+    curatedHere.filter(v => v.type !== 'playlist').forEach(addVid);
 
     let videosHtml = '';
     if (isExternal) {
@@ -536,12 +620,25 @@
           '<a class="btn primary" href="' + esc(c.url) + '" target="_blank" rel="noopener">Open the podcast site ↗</a>' +
         '</div></section>';
     } else {
-      videosHtml = '' +
+      let plHtml = '';
+      if (pls.length) {
+        const pgP = pagedGrid(pls, null);
+        grids[pgP.id] = pgP.items;
+        plHtml = '' +
+          '<section class="section">' +
+            '<div class="section-head"><h2>🎞️ Playlists from ' + esc(c.name) + ' <span class="count">' + pls.length + '</span></h2>' +
+              '<p class="muted">All playlists on the channel. Tap one to play it here.</p></div>' +
+            pgP.html +
+          '</section>';
+      }
+      const pgV = pagedGrid(vids, v => !!v.new);
+      if (vids.length) grids[pgV.id] = pgV.items;
+      videosHtml = plHtml +
         '<section class="section">' +
-          '<div class="section-head"><h2>▶ Videos from ' + esc(c.name) + '</h2>' +
-            '<p class="muted">Playlists and new uploads play inside this page.</p></div>' +
-          (allVids.length
-            ? '<div class="video-grid">' + allVids.map(v => videoCard(v, feedIds.has(v.id))).join('') + '</div>'
+          '<div class="section-head"><h2>▶ Videos from ' + esc(c.name) + ' <span class="count">' + vids.length + '</span></h2>' +
+            '<p class="muted">All videos on the channel, newest first. Genre: ' + esc(g.name) + '.</p></div>' +
+          (vids.length
+            ? pgV.html
             : '<div class="panel"><p>No videos are listed here yet. New uploads appear here automatically after the next check.</p>' +
               '<p><a class="btn primary" href="' + esc(c.url) + '" target="_blank" rel="noopener">Open the channel on YouTube ↗</a></p></div>') +
         '</section>';
@@ -571,6 +668,7 @@
       videosHtml;
 
     bindVideoCards();
+    bindPagedGrids(viewEl, grids);
   }
 
   /* ---------- School portals ---------- */

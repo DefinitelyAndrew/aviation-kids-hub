@@ -25,9 +25,9 @@ Aero Academy is also a web app (PWA). You can put it on the iPad home screen and
 
 ## What is inside
 
-- **Videos** — YouTube videos and playlists, opened as embeds, grouped and sorted by genre. When a playlist plays, a side list shows every video in the playlist; tap any video in the list to play it.
-- **Channels** — recommended aviation, airport, documentary, animal, science, maths, art, story and English channels, sorted by genre. Each channel page has its own videos.
-- **New uploads** — a GitHub Action checks the channels' YouTube feeds every 3 hours. New videos are added to `data/videos.json` and appear on the site automatically as embeds.
+- **Videos** — every video and playlist from the channels, opened as embeds, grouped and sorted by genre. Each genre lists its channel playlists, hand-picked videos and every channel video. Each list shows 12 cards first; tap **Show more** to see the rest. When a playlist plays, a side list shows every video in the playlist; tap any video in the list to play it.
+- **Channels** — recommended aviation, airport, documentary, animal, science, maths, art, story and English channels, sorted by genre. Each channel page lists every playlist and every video on that channel, newest first.
+- **New uploads** — a GitHub Action checks the channels every 3 hours. It reads every video and every playlist from each channel's YouTube page. New videos are added to `data/videos.json` and new playlists to `data/channel-playlists.json`. The site shows them automatically.
 - **School & Music** — KooBits, myON, eZhishi, SLS, Spotify, Roblox, YouTube Kids, YouTube, Chess.com and ChessKid cards. Tapping a card opens the page in a new tab (or in the app on the iPad).
 - **Apps with screen limits** — Roblox, YouTube Kids, YouTube, Chess.com and ChessKid open in a new tab and follow the screen limits: their time counts toward the same daily limit, is added to the stats, and stops at the 10-minute break, the time-up lock and downtime. When the time is up, the page that Aero Academy opened closes and Aero Academy locks. The timer stops when you come back to Aero Academy. The school pages and Spotify pause the timer instead, so their time does not count.
 - **Time rules** (all times use Singapore time):
@@ -55,9 +55,10 @@ Aero Academy is also a web app (PWA). You can put it on the iPad home screen and
 | `js/quiz-key.js` | Groq API key for all devices (paste it between the quotes) |
 | `data/channels.json` | Channels with genre, handle and YouTube channel ID |
 | `data/curated.json` | Hand-picked videos and playlists |
-| `data/videos.json` | Auto-updated newest uploads from the channels |
+| `data/videos.json` | Every video from every channel (auto-updated, newest first per channel) |
+| `data/channel-playlists.json` | Every playlist of every channel (auto-updated) |
 | `data/playlists.json` | Every video in each playlist, for the playlist side list |
-| `scripts/update-videos.mjs` | Finds new uploads using YouTube RSS feeds |
+| `scripts/update-videos.mjs` | Reads every video and every playlist from the channels' YouTube pages |
 | `scripts/update-playlists.mjs` | Reads the videos in each playlist and saves `data/playlists.json` |
 | `.github/workflows/update-videos.yml` | Runs the script every 3 hours and commits new videos |
 

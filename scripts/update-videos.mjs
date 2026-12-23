@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-/* Finds new uploads on the YouTube channels in data/channels.json and writes them to data/videos.json.
- * Uses each channel's public RSS feed (no API key needed). Run by .github/workflows/update-videos.yml.
+/* Reads every video and every playlist of each YouTube channel in data/channels.json.
+ * Data comes from each channel's public YouTube pages (no API key needed).
+ * Writes data/videos.json (every video, newest first per channel) and data/channel-playlists.json (playlist lists).
+ * Run by .github/workflows/update-videos.yml.
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -11,9 +13,13 @@ const root = path.resolve(__dirname, '..');
 const channelsPath = path.join(root, 'data', 'channels.json');
 const videosPath = path.join(root, 'data', 'videos.json');
 const curatedPath = path.join(root, 'data', 'curated.json');
+const channelPlaylistsPath = path.join(root, 'data', 'channel-playlists.json');
 
-const MAX_PER_CHANNEL = 6;
-const MAX_TOTAL = 150;
+const MAX_VIDEOS_PER_CHANNEL = 3000;
+const MAX_VIDEO_PAGES = 120;
+const MAX_PLAYLISTS_PER_CHANNEL = 300;
+const MAX_PLAYLIST_PAGES = 25;
+const DELAY_MS = 180;
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -23,191 +29,305 @@ async function fetchText(url, tries = 3) {
   for (let i = 0; i < tries; i++) {
     try {
       const res = await fetch(url, {
-        headers: { 'User-Agent': UA, 'Accept-Language': 'en-US,en;q=0.9', 'Accept': 'application/atom+xml,text/xml,text/html;q=0.9,*/*;q=0.8' },
-        signal: AbortSignal.timeout(12000)
+        headers: { 'User-Agent': UA, 'Accept-Language': 'en-US,en;q=0.9', 'Accept': 'text/html,application/xhtml+xml,*/*;q=0.8' },
+        signal: AbortSignal.timeout(20000)
       });
       if (res.ok) return await res.text();
       lastErr = new Error('HTTP ' + res.status);
       if (res.status === 404) break;
-      if (res.status === 429 || res.status === 503) await sleep(2500 * (i + 1));
+      if (res.status === 429 || res.status === 503) await sleep(3000 * (i + 1));
     } catch (e) { lastErr = e; }
-    if (i < tries - 1) await sleep(800 * (i + 1));
+    if (i < tries - 1) await sleep(1000 * (i + 1));
   }
   throw lastErr || new Error('fetch failed');
 }
 
-function decodeXml(s) {
-  return String(s || '')
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)))
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&');
+function extractInitialData(html) {
+  const m = html.match(/var ytInitialData\s*=\s*(\{[\s\S]*?\});<\/script>/);
+  if (!m) return null;
+  try { return JSON.parse(m[1]); } catch (e) { return null; }
 }
 
-function norm(s) {
-  return String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+function clientInfo(html) {
+  return {
+    key: (html.match(/"INNERTUBE_API_KEY":"([^"]+)"/) || [])[1] || '',
+    version: (html.match(/"INNERTUBE_CLIENT_VERSION":"([^"]+)"/) || [])[1] || '2.20240101.00.00'
+  };
 }
 
-function nameMatches(feedTitle, channelName) {
-  const a = norm(feedTitle), b = norm(channelName);
-  if (!a || !b) return false;
-  if (a === b) return true;
-  const ta = a.split(' '), tb = new Set(b.split(' '));
-  const shared = ta.filter(t => tb.has(t) && t.length > 1).length;
-  const longest = Math.max(ta.length, tb.size);
-  return shared >= 2 || shared / longest >= 0.5;
+function findKey(o, key, out = []) {
+  if (!o || typeof o !== 'object') return out;
+  if (Array.isArray(o)) { o.forEach(x => findKey(x, key, out)); return out; }
+  if (o[key]) out.push(o[key]);
+  for (const k of Object.keys(o)) findKey(o[k], key, out);
+  return out;
+}
+
+function cleanText(s) {
+  return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+}
+
+/* Reads video cards from a channel page or a continuation response. */
+function collectVideoItems(data) {
+  const out = [];
+  const seen = new Set();
+  const push = (id, title) => {
+    id = String(id || '').trim();
+    title = cleanText(title);
+    if (!/^[A-Za-z0-9_-]{11}$/.test(id) || !title || seen.has(id)) return;
+    seen.add(id);
+    out.push({ id, title });
+  };
+
+  for (const lv of findKey(data, 'lockupViewModel')) {
+    if (lv.contentType !== 'LOCKUP_CONTENT_TYPE_VIDEO' || !lv.contentId) continue;
+    const md = lv.metadata && lv.metadata.lockupMetadataViewModel;
+    const title = md && md.title && md.title.content;
+    push(lv.contentId, title);
+  }
+  /* Older YouTube page layout. */
+  for (const r of findKey(data, 'videoRenderer')) {
+    if (!r.videoId) continue;
+    const title = r.title && (r.title.simpleText || (r.title.runs || []).map(x => x.text || '').join(''));
+    push(r.videoId, title);
+  }
+  return out;
+}
+
+/* Reads playlist cards from the channel playlists tab. */
+function collectPlaylistItems(data) {
+  const out = [];
+  const seen = new Set();
+  for (const lv of findKey(data, 'lockupViewModel')) {
+    if (lv.contentType !== 'LOCKUP_CONTENT_TYPE_PLAYLIST' || !lv.contentId || seen.has(lv.contentId)) continue;
+    const md = lv.metadata && lv.metadata.lockupMetadataViewModel;
+    let title = cleanText(md && md.title && md.title.content);
+    title = title.replace(/\s*\|\s*Playlist$/i, '').trim();
+    if (!title) continue;
+    let count = 0;
+    const s = JSON.stringify(lv.contentImage || {});
+    const m = s.match(/(\d+)\s+videos?/i);
+    if (m) count = parseInt(m[1], 10) || 0;
+    seen.add(lv.contentId);
+    out.push({ id: lv.contentId, title, count });
+  }
+  return out;
+}
+
+function nextTokens(data) {
+  return findKey(data, 'continuationCommand').map(c => c.token).filter(t => typeof t === 'string' && t);
+}
+
+async function browse(apiKey, ctx, token) {
+  const res = await fetch('https://www.youtube.com/youtubei/v1/browse?key=' + encodeURIComponent(apiKey) + '&prettyPrint=false', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'User-Agent': UA, 'Accept-Language': 'en-US,en;q=0.9' },
+    body: JSON.stringify({ context: { client: ctx }, continuation: token }),
+    signal: AbortSignal.timeout(20000)
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return await res.json();
+}
+
+/* Reads all videos of a channel. Stops early when it reaches videos already stored. */
+async function scrapeVideos(baseUrl, knownIds, knownCount) {
+  const html = await fetchText(baseUrl + '/videos');
+  const data = extractInitialData(html);
+  if (!data) throw new Error('channel video data not found');
+  const { key, version } = clientInfo(html);
+  const ctx = { clientName: 'WEB', clientVersion: version, hl: 'en', gl: 'US' };
+
+  const items = [];
+  const seen = new Set();
+  let stoppedEarly = false;
+  const add = list => {
+    let hitKnown = false;
+    for (const it of list) {
+      if (seen.has(it.id)) continue;
+      if (knownIds.has(it.id)) hitKnown = true;
+      seen.add(it.id);
+      items.push(it);
+    }
+    return hitKnown;
+  };
+
+  add(collectVideoItems(data));
+  if (knownCount >= 30 && items.some(it => knownIds.has(it.id))) stoppedEarly = true;
+
+  let tokens = nextTokens(data);
+  let token = tokens[0] || null;
+  let pages = 0;
+  while (!stoppedEarly && token && pages < MAX_VIDEO_PAGES && items.length < MAX_VIDEOS_PER_CHANNEL) {
+    pages++;
+    const res = await browse(key, ctx, token);
+    const pageItems = collectVideoItems(res);
+    const hitKnown = add(pageItems);
+    await sleep(DELAY_MS);
+    if (hitKnown && knownCount >= 30) { stoppedEarly = true; break; }
+    const next = nextTokens(res).find(t => t && t !== token);
+    if (!next && !pageItems.length) break;
+    token = next || null;
+  }
+  return { items, stoppedEarly, complete: !stoppedEarly && !token };
+}
+
+/* Reads all playlists of a channel. */
+async function scrapePlaylists(baseUrl) {
+  const html = await fetchText(baseUrl + '/playlists');
+  const data = extractInitialData(html);
+  if (!data) throw new Error('channel playlist data not found');
+  const { key, version } = clientInfo(html);
+  const ctx = { clientName: 'WEB', clientVersion: version, hl: 'en', gl: 'US' };
+
+  const items = [];
+  const seen = new Set();
+  const add = list => {
+    for (const it of list) {
+      if (seen.has(it.id)) continue;
+      seen.add(it.id);
+      items.push(it);
+    }
+  };
+
+  add(collectPlaylistItems(data));
+  let token = nextTokens(data)[0] || null;
+  let pages = 0;
+  while (token && pages < MAX_PLAYLIST_PAGES && items.length < MAX_PLAYLISTS_PER_CHANNEL) {
+    pages++;
+    const res = await browse(key, ctx, token);
+    add(collectPlaylistItems(res));
+    await sleep(DELAY_MS);
+    const next = nextTokens(res).find(t => t && t !== token);
+    if (!next) break;
+    token = next;
+  }
+  return items.slice(0, MAX_PLAYLISTS_PER_CHANNEL);
 }
 
 async function resolveChannelId(handle) {
   if (!handle) return '';
-  const url = 'https://www.youtube.com/@' + handle;
   try {
-    const html = await fetchText(url, 2);
+    const html = await fetchText('https://www.youtube.com/@' + handle, 2);
     const canonical = html.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/channel\/(UC[0-9A-Za-z_-]{22})"/);
     if (canonical) return canonical[1];
-    const meta = html.match(/<meta property="og:url" content="https:\/\/www\.youtube\.com\/channel\/(UC[0-9A-Za-z_-]{22})"/);
-    if (meta) return meta[1];
     const any = html.match(/"externalId":"(UC[0-9A-Za-z_-]{22})"/);
     if (any) return any[1];
   } catch (e) { /* ignore */ }
   return '';
 }
 
-async function fetchFeed(channelId) {
-  const xml = await fetchText('https://www.youtube.com/feeds/videos.xml?channel_id=' + encodeURIComponent(channelId), 3);
-  const titleMatch = xml.match(/<feed[^>]*>[\s\S]*?<title>([\s\S]*?)<\/title>/);
-  const entries = [];
-  const re = /<entry>([\s\S]*?)<\/entry>/g;
-  let m;
-  while ((m = re.exec(xml))) {
-    const block = m[1];
-    const id = (block.match(/<yt:videoId>([^<]+)<\/yt:videoId>/) || [])[1];
-    const title = (block.match(/<title>([\s\S]*?)<\/title>/) || [])[1];
-    const published = (block.match(/<published>([^<]+)<\/published>/) || [])[1];
-    if (!id || !title) continue;
-    entries.push({ id: id.trim(), title: decodeXml(title).replace(/\s+/g, ' ').trim(), published: published || '' });
-  }
-  return { feedTitle: titleMatch ? decodeXml(titleMatch[1]).trim() : '', entries };
-}
-
 async function main() {
   const channels = JSON.parse(await readFile(channelsPath, 'utf8'));
   const curated = JSON.parse(await readFile(curatedPath, 'utf8'));
-  let existing = { updatedAt: null, videos: [] };
-  try {
-    existing = JSON.parse(await readFile(videosPath, 'utf8'));
-  } catch (e) { /* first run */ }
-
   const curatedIds = new Set(curated.map(v => v.id));
-  const previous = new Map();
-  (existing.videos || []).forEach(v => { if (v && v.id) previous.set(v.id, v); });
 
+  let existing = { updatedAt: null, videos: [] };
+  try { existing = JSON.parse(await readFile(videosPath, 'utf8')); } catch (e) { /* first run */ }
+  const previousByChannel = new Map();
+  (existing.videos || []).forEach(v => {
+    if (!v || !v.id || !v.channelId) return;
+    if (!previousByChannel.has(v.channelId)) previousByChannel.set(v.channelId, []);
+    previousByChannel.get(v.channelId).push(v);
+  });
+
+  let existingPlaylists = { updatedAt: null, playlists: {} };
+  try { existingPlaylists = JSON.parse(await readFile(channelPlaylistsPath, 'utf8')); } catch (e) { /* first run */ }
+  const prevPlaylists = (existingPlaylists && existingPlaylists.playlists) || {};
+  const nextPlaylists = {};
+
+  const only = process.env.ONLY_CHANNELS ? process.env.ONLY_CHANNELS.split(',').map(s => s.trim()).filter(Boolean) : null;
   const now = new Date().toISOString();
-  const found = [];
-  let resolvedCount = 0;
+  const outVideos = [];
   let channelsChanged = false;
+  let failed = 0;
 
   for (const ch of channels) {
     if (ch.type !== 'youtube') continue;
-
-    const candidates = [];
-    if (ch.channelId) candidates.push(ch.channelId);
-
-    async function tryId(id) {
-      if (!id || candidatesTried.has(id)) return null;
-      candidatesTried.add(id);
-      try {
-        const feed = await fetchFeed(id);
-        if (feed.feedTitle && nameMatches(feed.feedTitle, ch.name)) return { id, feed };
-        console.log(`  skip ${ch.name}: id ${id} belongs to "${feed.feedTitle || 'unknown'}"`);
-      } catch (e) {
-        console.log(`  feed error for ${ch.name} (${id}): ${e.message}`);
-      }
-      return null;
-    }
-    const candidatesTried = new Set();
-    let match = null;
-    for (const id of candidates) {
-      match = await tryId(id);
-      if (match) break;
-    }
-    if (!match && ch.handle) {
-      const resolved = await resolveChannelId(ch.handle);
-      if (resolved) {
-        /* The channel page canonical link is reliable, so keep the ID even if the feed is busy. */
-        if (ch.channelId !== resolved) {
-          ch.channelId = resolved;
-          channelsChanged = true;
-          resolvedCount++;
-          console.log(`  resolved ${ch.name} -> ${resolved}`);
-        }
-        match = await tryId(resolved);
-      } else {
-        console.log(`  could not resolve @${ch.handle} for ${ch.name}`);
-      }
-    }
-    if (!match) {
-      console.log(`  no matching feed for ${ch.name}`);
-      await sleep(500);
+    if (only && !only.includes(ch.id)) {
+      (previousByChannel.get(ch.id) || []).forEach(v => outVideos.push(v));
+      if (prevPlaylists[ch.id]) nextPlaylists[ch.id] = prevPlaylists[ch.id];
       continue;
     }
 
-    const fresh = match.feed.entries
-      .filter(e => !curatedIds.has(e.id))
-      .slice(0, MAX_PER_CHANNEL);
+    if (!ch.channelId && ch.handle) {
+      const resolved = await resolveChannelId(ch.handle);
+      if (resolved) {
+        ch.channelId = resolved;
+        channelsChanged = true;
+        console.log(`  resolved ${ch.name} -> ${resolved}`);
+      }
+    }
+    const baseUrl = ch.handle
+      ? 'https://www.youtube.com/@' + ch.handle
+      : 'https://www.youtube.com/channel/' + ch.channelId;
 
-    for (const e of fresh) {
-      found.push({
-        id: e.id,
-        title: e.title,
+    const prev = previousByChannel.get(ch.id) || [];
+    const knownIds = new Set(prev.map(v => v.id));
+    let merged = null;
+
+    try {
+      const res = await scrapeVideos(baseUrl, knownIds, prev.length);
+      const scraped = res.items.filter(it => !curatedIds.has(it.id));
+      const seen = new Set(scraped.map(v => v.id));
+      if (res.complete) {
+        merged = scraped;
+      } else {
+        merged = scraped.concat(prev.filter(v => !seen.has(v.id)));
+      }
+      console.log(`${ch.name}: ${res.items.length} videos read${res.complete ? ' (all)' : ' (new ones)'} -> ${merged.length} stored`);
+    } catch (e) {
+      console.log(`${ch.name}: video read failed (${e.message})${prev.length ? ' - kept earlier list' : ''}`);
+      merged = prev;
+      failed++;
+    }
+    await sleep(DELAY_MS);
+
+    const list = (merged || []).slice(0, MAX_VIDEOS_PER_CHANNEL).map((v, i) => {
+      const out = {
+        id: v.id,
+        title: v.title,
         channel: ch.name,
         channelId: ch.id,
-        ytChannelId: match.id,
-        genre: ch.genre,
-        published: e.published,
-        thumb: 'https://i.ytimg.com/vi/' + e.id + '/hqdefault.jpg'
-      });
+        genre: ch.genre
+      };
+      if (i < 6) out.new = true;
+      return out;
+    });
+    list.forEach(v => outVideos.push(v));
+
+    try {
+      const pls = await scrapePlaylists(baseUrl);
+      nextPlaylists[ch.id] = pls;
+      console.log(`${ch.name}: ${pls.length} playlists read`);
+    } catch (e) {
+      console.log(`${ch.name}: playlist read failed (${e.message})${prevPlaylists[ch.id] ? ' - kept earlier list' : ''}`);
+      if (prevPlaylists[ch.id]) nextPlaylists[ch.id] = prevPlaylists[ch.id];
+      failed++;
     }
-    console.log(`${ch.name}: ${fresh.length} latest videos`);
-    await sleep(1000);
+    await sleep(DELAY_MS);
   }
 
-  /* Merge: new feed items first, then older stored feed items (keep order by published date). */
-  const merged = new Map();
-  found.forEach(v => merged.set(v.id, v));
-  previous.forEach((v, id) => {
-    if (merged.has(id)) return;
-    const ch = channels.find(c => c.id === v.channelId);
-    if (ch) merged.set(id, v);
-  });
-
-  const videos = Array.from(merged.values())
-    .sort((a, b) => String(b.published || '').localeCompare(String(a.published || '')))
-    .slice(0, MAX_TOTAL);
-
-  /* Keep at most MAX_PER_CHANNEL videos per channel in the stored feed list. */
-  const perChannel = new Map();
-  const capped = videos.filter(v => {
-    const n = (perChannel.get(v.channelId) || 0) + 1;
-    perChannel.set(v.channelId, n);
-    return n <= MAX_PER_CHANNEL;
-  });
-
-  const changed = JSON.stringify(capped) !== JSON.stringify(existing.videos || []) || !existing.updatedAt;
+  const changed = JSON.stringify(outVideos) !== JSON.stringify(existing.videos || []) || !existing.updatedAt;
   if (changed) {
-    await writeFile(videosPath, JSON.stringify({ updatedAt: now, videos: capped }, null, 2) + '\n');
-    console.log(`videos.json updated: ${capped.length} videos`);
+    await writeFile(videosPath, JSON.stringify({ updatedAt: now, videos: outVideos }) + '\n');
+    console.log(`videos.json updated: ${outVideos.length} videos`);
   } else {
     console.log('videos.json already up to date');
   }
+
+  const plChanged = JSON.stringify(nextPlaylists) !== JSON.stringify(prevPlaylists) || !existingPlaylists.updatedAt;
+  if (plChanged) {
+    await writeFile(channelPlaylistsPath, JSON.stringify({ updatedAt: now, playlists: nextPlaylists }) + '\n');
+    console.log(`channel-playlists.json updated: ${Object.values(nextPlaylists).reduce((n, a) => n + a.length, 0)} playlists`);
+  } else {
+    console.log('channel-playlists.json already up to date');
+  }
+
   if (channelsChanged) {
     await writeFile(channelsPath, JSON.stringify(channels, null, 2) + '\n');
-    console.log(`channels.json updated (${resolvedCount} channel IDs resolved)`);
+    console.log('channels.json updated (channel IDs resolved)');
   }
+  if (failed && !outVideos.length) process.exit(1);
 }
 
 main().catch(err => {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* Reads the playlists in data/curated.json and saves every video in each playlist to data/playlists.json.
- * The website uses this list for the playlist side panel. No API key is needed.
+/* Reads the videos in each playlist (curated playlists and every channel playlist)
+ * and saves them to data/playlists.json for the playlist side panel. No API key is needed.
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -9,9 +9,11 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 const curatedPath = path.join(root, 'data', 'curated.json');
+const channelPlaylistsPath = path.join(root, 'data', 'channel-playlists.json');
 const playlistsPath = path.join(root, 'data', 'playlists.json');
 
 const MAX_ITEMS = 100;
+const DELAY_MS = 220;
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -61,12 +63,12 @@ function collectItems(data) {
     const title = String(it.title || '').replace(/\s+/g, ' ').trim();
     if (!/^[A-Za-z0-9_-]{11}$/.test(id) || !title || seen.has(id)) return;
     seen.add(id);
-    items.push({
-      id,
-      title,
-      channel: String(it.channel || '').replace(/\s+/g, ' ').trim(),
-      length: String(it.length || '').trim()
-    });
+    const out = { id, title };
+    const channel = String(it.channel || '').replace(/\s+/g, ' ').trim();
+    const length = String(it.length || '').trim();
+    if (channel) out.channel = channel;
+    if (length) out.length = length;
+    items.push(out);
   }
 
   function walk(o) {
@@ -117,47 +119,70 @@ function collectItems(data) {
   return items;
 }
 
+async function fetchPlaylist(id, prev, fallbackTitle) {
+  const html = await fetchText('https://www.youtube.com/playlist?list=' + encodeURIComponent(id));
+  const data = extractInitialData(html);
+  if (!data) throw new Error('playlist data not found in page');
+  const items = collectItems(data).slice(0, MAX_ITEMS);
+  if (!items.length) throw new Error('no videos found');
+  let title = (prev && prev.title) || '';
+  if (!title) {
+    const tm = html.match(/<title>([\s\S]*?)<\/title>/);
+    if (tm) title = decodeHtml(tm[1]).replace(/\s*-\s*YouTube\s*$/, '').trim();
+  }
+  if (fallbackTitle) title = fallbackTitle;
+  return { id, title: title || 'Playlist', items };
+}
+
 async function main() {
   const curated = JSON.parse(await readFile(curatedPath, 'utf8'));
-  const ids = Array.from(new Set(curated.filter(v => v.type === 'playlist').map(v => v.id)));
+  let channelData = { playlists: {} };
+  try { channelData = JSON.parse(await readFile(channelPlaylistsPath, 'utf8')); } catch (e) { /* no channel playlists yet */ }
 
   let existing = { updatedAt: null, playlists: {} };
   try { existing = JSON.parse(await readFile(playlistsPath, 'utf8')); } catch (e) { /* first run */ }
   const previous = (existing && existing.playlists) || {};
-  const out = Object.assign({}, previous);
 
-  for (const id of ids) {
-    try {
-      const html = await fetchText('https://www.youtube.com/playlist?list=' + encodeURIComponent(id));
-      const data = extractInitialData(html);
-      if (!data) throw new Error('playlist data not found in page');
-      const items = collectItems(data).slice(0, MAX_ITEMS);
-      if (!items.length) throw new Error('no videos found');
+  /* Build the full list of playlists: id -> { title, curated } */
+  const wanted = new Map();
+  curated.filter(v => v.type === 'playlist').forEach(v => wanted.set(v.id, { title: v.title || '', curated: true }));
+  Object.values(channelData.playlists || {}).forEach(list => {
+    (list || []).forEach(p => {
+      if (!p || !p.id) return;
+      if (!wanted.has(p.id)) wanted.set(p.id, { title: p.title || '', curated: false });
+    });
+  });
 
-      const cur = curated.find(v => v.id === id);
-      let title = (previous[id] && previous[id].title) || '';
-      if (cur && cur.title) title = cur.title;
-      else {
-        const tm = html.match(/<title>([\s\S]*?)<\/title>/);
-        if (tm) title = decodeHtml(tm[1]).replace(/\s*-\s*YouTube\s*$/, '').trim();
-      }
+  const out = {};
+  const force = process.env.REFRESH === '1';
+  let fetched = 0, kept = 0, failed = 0;
 
-      out[id] = { id, title, items };
-      console.log(`${id}: ${items.length} videos (${title})`);
-    } catch (e) {
-      console.log(`${id}: failed (${e.message})${previous[id] ? ' - kept earlier list' : ''}`);
+  for (const [id, info] of wanted) {
+    const prev = previous[id];
+    const hasItems = prev && Array.isArray(prev.items) && prev.items.length > 0;
+    /* Refresh curated playlists and new playlists. Keep earlier channel playlists (fast and safe). */
+    if (hasItems && !info.curated && !force) {
+      out[id] = { id, title: info.title || prev.title || 'Playlist', items: prev.items };
+      kept++;
+      continue;
     }
-    await sleep(1200);
-  }
-
-  for (const id of Object.keys(out)) {
-    if (!ids.includes(id)) delete out[id];
+    try {
+      const pl = await fetchPlaylist(id, prev, info.curated ? (info.title || (prev && prev.title)) : info.title);
+      out[id] = pl;
+      fetched++;
+      if (fetched % 25 === 0) console.log(`  fetched ${fetched} playlists...`);
+    } catch (e) {
+      failed++;
+      if (hasItems) out[id] = { id, title: (prev && prev.title) || info.title || 'Playlist', items: prev.items };
+      else console.log(`${id}: failed (${e.message})`);
+    }
+    await sleep(DELAY_MS);
   }
 
   const changed = JSON.stringify(out) !== JSON.stringify(previous) || !existing.updatedAt;
   if (changed) {
-    await writeFile(playlistsPath, JSON.stringify({ updatedAt: new Date().toISOString(), playlists: out }, null, 2) + '\n');
-    console.log(`playlists.json updated: ${Object.keys(out).length} playlists`);
+    await writeFile(playlistsPath, JSON.stringify({ updatedAt: new Date().toISOString(), playlists: out }) + '\n');
+    console.log(`playlists.json updated: ${Object.keys(out).length} playlists (fetched ${fetched}, kept ${kept}, failed ${failed})`);
   } else {
     console.log('playlists.json already up to date');
   }

@@ -505,6 +505,9 @@ p { margin: 0 0 .8em; }
   color: var(--muted); font-size: .82rem; border-top: 1px solid var(--line);
 }
 
+/* ---------- Show more lists ---------- */
+.more-wrap { display: flex; justify-content: center; margin-top: 16px; }
+
 /* ---------- iPad home screen app (safe areas) ---------- */
 body {
   padding-left: env(safe-area-inset-left);
