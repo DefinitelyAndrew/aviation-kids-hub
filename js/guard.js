@@ -15,6 +15,8 @@
 
   let ctx = null;
   let portalPause = null;    // name of a page opened in a new tab: timer stays paused
+  let session = null;        // timed page (Roblox): { name, ctx } — time still counts while away
+  let popupWin = null;       // window handle of the timed page, to close it when time is up
   let listeners = [];
   let screen = '';
   let lastTick = Date.now();
@@ -92,7 +94,9 @@
     const sg = window.StatsUI.partsOf(new Date());
     if (clockEl) clockEl.textContent = pad(sg.h) + ':' + pad(sg.m) + ' SGT';
     if (usedEl) {
-      if (portalPause) {
+      if (session) {
+        usedEl.textContent = 'On ' + session.name + ' · timer running';
+      } else if (portalPause) {
         usedEl.textContent = 'Timer paused · ' + portalPause;
       } else if (ctx && ctx.portal) {
         usedEl.textContent = 'Portal time · timer paused';
@@ -150,9 +154,28 @@
       }
     }
 
-    if (next === 'active' && ctx && onPage() && !portalPause) {
-      const dt = Math.min(Math.max(now - lastTick, 0), 1500);
-      if (dt > 0) addTime(ctx, dt, sg.key, st);
+    if (next !== 'active' && session) endSession(false);
+
+    if (next === 'active' && !portalPause && (session || (ctx && onPage()))) {
+      let dt;
+      if (session) {
+        // Timed page (Roblox): count the real time away, up to the limit.
+        dt = Math.min(Math.max(now - lastTick, 0), Math.max(0, st.lockEnd - st.used));
+      } else {
+        dt = Math.min(Math.max(now - lastTick, 0), 1500);
+      }
+      if (dt > 0) addTime(session ? session.ctx : ctx, dt, sg.key, st);
+      if (session) {
+        if (st.used >= st.lockEnd) {
+          endSession(false);
+          next = 'lock';
+        } else if (!st.restDone && st.used >= REST_AT) {
+          st.restUntil = now + REST_MS;
+          saveState(st);
+          endSession(false);
+          next = 'rest';
+        }
+      }
     }
     lastTick = now;
 
@@ -363,6 +386,32 @@
     loop();
   }
 
+  /* Adds the time since the last tick for a timed page (Roblox), then stops the session. */
+  function flushSession() {
+    if (!session) return;
+    const now = Date.now();
+    const sg = window.StatsUI.partsOf(new Date(now));
+    const st = loadState(sg.key);
+    const night = sg.mins >= NIGHT_START || sg.mins < NIGHT_END;
+    if (!night) {
+      const dt = Math.min(Math.max(now - lastTick, 0), Math.max(0, st.lockEnd - st.used));
+      if (dt > 0) addTime(session.ctx, dt, sg.key, st);
+    }
+    lastTick = now;
+  }
+
+  /* Ends the timed page session. Set flush=true to add the time that just passed. */
+  function endSession(flush) {
+    if (flush) flushSession();
+    session = null;
+    portalPause = null;
+    if (popupWin) {
+      try { if (!popupWin.closed) popupWin.close(); } catch (e) { /* ignore */ }
+      popupWin = null;
+    }
+    lastTick = Date.now();
+  }
+
   function start() {
     if (started) return;
     started = true;
@@ -370,14 +419,21 @@
     appEl = document.getElementById('app');
     lastTick = Date.now();
     document.addEventListener('visibilitychange', () => {
+      const back = document.visibilityState === 'visible';
+      if (back && session) { endSession(true); loop(); return; }
       lastTick = Date.now();
-      if (document.visibilityState === 'visible') portalPause = null;
+      if (back) { portalPause = null; loop(); }
     });
     window.addEventListener('focus', () => { lastTick = Date.now(); });
     window.addEventListener('blur', () => { lastTick = Date.now(); });
-    const resume = () => { if (portalPause) { portalPause = null; lastTick = Date.now(); } };
-    document.addEventListener('pointerdown', resume, true);
-    document.addEventListener('keydown', resume, true);
+    const resume = () => {
+      if (session) endSession(true);
+      if (portalPause) portalPause = null;
+      lastTick = Date.now();
+    };
+    const resumeAndUpdate = () => { resume(); if (screen === 'active') loop(); };
+    document.addEventListener('pointerdown', resumeAndUpdate, true);
+    document.addEventListener('keydown', resumeAndUpdate, true);
     window.addEventListener('storage', () => { lastTick = Date.now(); });
     loop();
     setInterval(loop, 1000);
@@ -395,6 +451,24 @@
     lastTick = Date.now();
     loop();
   }
+
+  /* Starts a timed page (Roblox): time counts toward the limit, break and lock while it is open. */
+  function startTimed(name, opts, win) {
+    if (screen && screen !== 'active') return false;
+    if (session) endSession(true);
+    const o = opts || {};
+    session = {
+      name: name || 'Roblox',
+      ctx: { category: o.category || 'roblox', site: o.site || 'roblox', channel: null, portal: false }
+    };
+    popupWin = win || null;
+    portalPause = null;
+    lastTick = Date.now();
+    loop();
+    return true;
+  }
+
+  function inSession() { return !!session; }
 
   /* Adds extra minutes to today's time limit (used by the quiz: +2 minutes per correct answer). */
   function addBonus(minutes) {
@@ -414,6 +488,8 @@
     onScreenChange(fn) { listeners.push(fn); },
     getScreen() { return screen; },
     pauseFor,
+    startTimed,
+    inSession,
     getLimit,
     addBonus
   };

@@ -18,6 +18,7 @@
   const EXTRA_CATEGORIES = {
     portals: 'Learning portals',
     music: 'Music',
+    roblox: 'Roblox',
     browse: 'Browsing this site',
     quiz: 'Quiz'
   };
@@ -68,6 +69,11 @@
       id: 'spotify', name: 'Spotify', emoji: '🎧', url: 'https://open.spotify.com/',
       desc: 'Music and stories.', category: 'music',
       tip: 'Ask a parent before you log in.'
+    },
+    {
+      id: 'roblox', name: 'Roblox', emoji: '🎮', url: 'https://www.roblox.com/',
+      desc: 'Play Roblox games. Time on Roblox counts toward the same daily limit.', category: 'roblox',
+      tip: 'Ask a parent before you log in.', timed: true
     }
   ];
 
@@ -101,7 +107,8 @@
     myon: 'myON',
     ezhishi: 'eZhishi',
     sls: 'SLS',
-    spotify: 'Spotify'
+    spotify: 'Spotify',
+    roblox: 'Roblox'
   };
 
   window.APP_DATA = {

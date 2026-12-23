@@ -408,7 +408,7 @@
       '<section class="section">' +
         '<div class="portal-strip">' +
           '<div><h2>🏫 School portals &amp; music</h2>' +
-            '<p class="muted">KooBits, myON, eZhishi, SLS and Spotify open in a new tab. The timer pauses while you use them.</p></div>' +
+            '<p class="muted">KooBits, myON, eZhishi, SLS, Spotify and Roblox open in a new tab. Roblox counts toward the daily limit; the timer pauses for the others.</p></div>' +
           '<a class="btn primary" href="#/portals">Open school pages</a>' +
         '</div>' +
       '</section>';
@@ -580,34 +580,44 @@
       '<div class="page-head">' +
         '<p class="eyebrow">School &amp; music</p>' +
         '<h1>Open your school pages</h1>' +
-        '<p>Each page opens in a new tab. The timer here pauses while you use it.</p>' +
+        '<p>Each page opens in a new tab. Roblox has screen limits; the timer pauses for the other pages.</p>' +
       '</div>' +
       '<div class="notice">' +
         '<strong>How time works on these pages</strong>' +
         '<ul>' +
-          '<li>Tap a card to open the page in a <b>new tab</b>.</li>' +
-          '<li>The Aero Academy timer <b>pauses</b> while the new tab is in front. Time on these pages does not count toward the time limit.</li>' +
-          '<li>Rest breaks, the time-up lock and downtime still work on Aero Academy itself.</li>' +
-          '<li>Time in the new tab is not added to the <a href="#/stats">stats</a>.</li>' +
+          '<li>Tap a card to open the page or app in a <b>new tab</b>.</li>' +
+          '<li><b>Roblox:</b> time counts toward the same daily limit. The rest break, the time-up lock and downtime also work on Roblox. When the time is up, Roblox closes and Aero Academy locks.</li>' +
+          '<li><b>School pages and Spotify:</b> the Aero Academy timer <b>pauses</b> while the new tab is in front. Time there does not count toward the time limit.</li>' +
+          '<li>Time on school pages and Spotify is not added to the <a href="#/stats">stats</a>. Roblox time is added.</li>' +
         '</ul>' +
       '</div>' +
       '<div class="portal-grid">' + D.PORTALS.map(p => '' +
-        '<a class="portal-card" href="' + esc(p.url) + '" target="_blank" rel="noopener" data-portal-name="' + esc(p.name) + '">' +
+        '<a class="portal-card" href="' + esc(p.url) + '" target="_blank" rel="noopener" data-portal-name="' + esc(p.name) + '"' + (p.timed ? ' data-timed="1"' : '') + '>' +
           '<span class="portal-emoji" aria-hidden="true">' + p.emoji + '</span>' +
           '<div>' +
             '<h3>' + esc(p.name) + '</h3>' +
             '<p>' + esc(p.desc) + '</p>' +
             '<div class="portal-badges">' +
-              '<span class="badge ok">Timer pauses</span>' +
+              (p.timed
+                ? '<span class="badge warn">Counts to limit</span><span class="badge">Screen limits</span>'
+                : '<span class="badge ok">Timer pauses</span>') +
               '<span class="badge">New tab</span>' +
             '</div>' +
-            '<span class="link">Open in a new tab ↗</span>' +
+            '<span class="link">' + (p.timed ? 'Open Roblox ↗' : 'Open in a new tab ↗') + '</span>' +
           '</div>' +
         '</a>').join('') +
       '</div>';
 
     viewEl.querySelectorAll('.portal-card').forEach(a => {
-      a.addEventListener('click', () => {
+      const p = D.PORTALS.find(x => x.name === a.getAttribute('data-portal-name'));
+      a.addEventListener('click', e => {
+        if (p && p.timed) {
+          e.preventDefault();
+          const win = window.open(p.url, '_blank');
+          const ok = window.Guard.startTimed(p.name, { category: p.category, site: p.id }, win);
+          if (!ok && win) { try { win.close(); } catch (err) { /* ignore */ } }
+          return;
+        }
         window.Guard.pauseFor(a.getAttribute('data-portal-name') || 'portal');
       });
     });

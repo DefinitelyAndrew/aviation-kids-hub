@@ -1,7 +1,7 @@
 /* Aero Academy service worker: keeps the app shell ready for the iPad home screen app and for offline use. */
 'use strict';
 
-const CACHE = 'aero-academy-v1';
+const CACHE = 'aero-academy-v2';
 const SHELL = [
   './',
   'index.html',
