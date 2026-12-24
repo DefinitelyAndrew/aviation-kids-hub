@@ -420,9 +420,29 @@
     lastTick = Date.now();
     document.addEventListener('visibilitychange', () => {
       const back = document.visibilityState === 'visible';
-      if (back && session) { endSession(true); loop(); return; }
+      if (!back) { lastTick = Date.now(); return; }
+      // Page is becoming visible again.
       lastTick = Date.now();
-      if (back) { portalPause = null; loop(); }
+      if (session) {
+        // Roblox (or another timed page) was running — flush its time and re-evaluate.
+        endSession(true);
+        loop();
+        return;
+      }
+      portalPause = null;
+      loop();
+      // If a guard screen should be showing but its DOM was cleared (e.g. iOS memory
+      // pressure or a service-worker update while the page was hidden), re-render it.
+      // Only do this if loop() didn't already render (guard-root is empty or missing
+      // the guard-screen element).
+      if (screen && screen !== 'active') {
+        if (!root) root = document.getElementById('guard-root');
+        if (root && !root.querySelector('.guard-screen')) {
+          const sg = window.StatsUI.partsOf(new Date());
+          const st = loadState(sg.key);
+          renderScreen(st, sg, Date.now());
+        }
+      }
     });
     window.addEventListener('focus', () => { lastTick = Date.now(); });
     window.addEventListener('blur', () => { lastTick = Date.now(); });
